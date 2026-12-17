@@ -790,10 +790,63 @@
       </g>`;
     }
 
+    function svgPinCircle(p, cx, cy, r) {
+      const isUnused = p.color === null;
+      const isFlagged = !isUnused && !!state.issues[p.pin];
+      const isChecked = !isUnused && !!state.checked[p.pin];
+      const isSelected = state.selectedPin === p.pin;
+      const ws = getActiveWire(p);
+      const fill = ws ? ws.base : "var(--bg-subtle)";
+      const ink = ws ? ws.ink : "var(--text-3)";
+      const stroke = isFlagged ? "#f59e0b" : isSelected ? "var(--focus)" : isChecked ? "var(--success)" : "var(--border-strong)";
+      const sw = isFlagged ? 3.2 : isSelected ? 3 : isChecked ? 2.5 : 1.5;
+      const op = isUnused ? 0.75 : isChecked ? 0.35 : 1;
+      const sd = r * 0.66;
+      const stripe = ws && ws.stripe ? `<line x1="${(cx-sd).toFixed(1)}" y1="${(cy+sd).toFixed(1)}" x2="${(cx+sd).toFixed(1)}" y2="${(cy-sd).toFixed(1)}" stroke="${ws.stripe}" stroke-width="${p.large?4.5:3.5}" stroke-linecap="round" stroke-opacity="${isChecked?0.35:0.9}" />` : "";
+      const xd = r * 0.54;
+      const unusedX = isUnused ? `<line x1="${(cx-xd).toFixed(1)}" y1="${(cy-xd).toFixed(1)}" x2="${(cx+xd).toFixed(1)}" y2="${(cy+xd).toFixed(1)}" stroke="var(--unused-x)" stroke-width="2.4" stroke-linecap="round" stroke-opacity="0.85" /><line x1="${(cx+xd).toFixed(1)}" y1="${(cy-xd).toFixed(1)}" x2="${(cx-xd).toFixed(1)}" y2="${(cy+xd).toFixed(1)}" stroke="var(--unused-x)" stroke-width="2.4" stroke-linecap="round" stroke-opacity="0.85" />` : "";
+      const bx = r * 0.7;
+      const dot = isChecked ? `<circle cx="${(cx+bx).toFixed(1)}" cy="${(cy-bx).toFixed(1)}" r="5.5" fill="var(--success)" />` : "";
+      const warnBadge = isFlagged ? `<circle cx="${(cx-bx).toFixed(1)}" cy="${(cy-bx).toFixed(1)}" r="7" fill="#f59e0b" stroke="#111827" stroke-width="1.2" /><text x="${(cx-bx).toFixed(1)}" y="${(cy-bx+3.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="900" fill="#111827">!</text>` : "";
+      const numStyle = isUnused ? `style="paint-order:stroke;stroke:var(--bg-subtle);stroke-width:3px;stroke-linejoin:round;"` : "";
+      return `<g data-pin="${p.pin}" style="cursor:${isUnused?'default':'pointer'};">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="${sw}" ${isUnused?'stroke-dasharray="3 2"':''} />
+        ${stripe}
+        ${unusedX}
+        <text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="${p.large?14:11.5}" font-weight="700" fill="${isChecked?'var(--text)':ink}" ${numStyle}>${p.pin}</text>
+        ${dot}
+        ${warnBadge}
+      </g>`;
+    }
+
     function renderSvg() {
       const topMid = PINS.filter(p => p.pin >= 2 && p.pin <= 12);
       const midRow = PINS.filter(p => p.pin >= 14 && p.pin <= 24);
       const botMid = PINS.filter(p => p.pin >= 26 && p.pin <= 37);
+
+      if (state.orientation === "back") {
+        let pinsHtml = "";
+        // Plain-circle wire-entry back view with latch at TOP:
+        // Larger circles for power/ground pins (1, 13, 25, 38), uniform circles for signal pins
+        pinsHtml += svgPinCircle(PINS[24], 90, 118, 24);
+        pinsHtml += svgPinCircle(PINS[0], 230, 118, 24);
+        pinsHtml += svgPinCircle(PINS[37], 90, 676, 24);
+        pinsHtml += svgPinCircle(PINS[12], 230, 676, 24);
+
+        const colY = (i, count, startY, endY) => startY + (i * (endY - startY)) / (count - 1);
+        botMid.forEach((p, i) => { pinsHtml += svgPinCircle(p, 84, colY(i, 12, 168, 626), 17); });
+        midRow.forEach((p, i) => { pinsHtml += svgPinCircle(p, 160, colY(i, 11, 174, 620), 17); });
+        topMid.forEach((p, i) => { pinsHtml += svgPinCircle(p, 236, colY(i, 11, 174, 620), 17); });
+
+        return `<svg viewBox="0 0 320 760" style="width:100%;max-width:360px;height:auto;display:block;margin:0 auto;">
+          <rect x="64" y="14" width="192" height="60" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="2" />
+          <text x="160" y="40" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text-2)">LATCH (TOP) · BACK VIEW</text>
+          <text x="160" y="57" text-anchor="middle" font-size="10.5" fill="var(--text-3)">WIRE ENTRY · PIN 25 LEFT · PIN 1 RIGHT</text>
+          <rect x="38" y="80" width="244" height="644" rx="28" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="2" />
+          <text x="160" y="748" text-anchor="middle" font-size="11" fill="var(--text-3)">LARGER CIRCLES = POWER / GROUND (1, 13, 25, 38)</text>
+          ${pinsHtml}
+        </svg>`;
+      }
 
       if (state.orientation === "vertical") {
         const slotY = (idx, total, sY, eY, gaps) => {
@@ -870,8 +923,9 @@
       ].map(m => `<div class="metric ${m.warn ? 'has-warn' : ''}"><div class="metric-val">${m.val}</div><div class="metric-lbl">${m.lbl}</div></div>`).join("");
 
       renderSeg(document.getElementById("orient-seg"), [
-        { value: "vertical", label: "Vertical (iPhone)" },
-        { value: "horizontal", label: "Horizontal (Laptop)" }
+        { value: "vertical", label: "Portrait" },
+        { value: "horizontal", label: "Horizontal" },
+        { value: "back", label: "Back View" }
       ], state.orientation, v => { state.orientation = v; render(); });
 
       const svgBox = document.getElementById("connector-svg");
