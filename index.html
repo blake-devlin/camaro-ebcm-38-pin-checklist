@@ -504,7 +504,7 @@
       <strong>Wire-side orientation (looking into the back of the connector):</strong> In <strong>Vertical (iPhone)</strong> view with the latch at the top, Pin 1 is top-right (1–13 down the right column), 14–24 run down the middle column, and Pin 25 is top-left (25–38 down the left column). In <strong>Horizontal (Laptop)</strong> view with the latch on the left, all rows number left-to-right (1–13 along the top, 14–24 middle, 25–38 bottom).
     </div>
     <div class="callout warn">
-      <strong>Repeated wire colors:</strong> Double-check pin numbers for TAN (6, 14, 15, 33), LT BLU (21, 24, 35), RED/BLK (1, 25), BLK (13, 38), TAN/BLK (26, 27), DK GRN (18, 32), ORG (4, 20), and BRN (19, 36).
+      <strong>Repeated wire colors:</strong> Double-check pin numbers for TAN (6, 14, 15, 33), LT BLU (21, 24, 35), RED/BLK (1, 25), BLK (13, 38), TAN/BLK (26, 27), and DK GRN (18, 32).
     </div>
   </main>
 
@@ -543,7 +543,7 @@
       { pin: 1, row: "top", color: "RED/BLK", circuit: "442", signal: "Battery Positive Voltage", note: "40A ABS Pump Fuse (pin 35)", large: true },
       { pin: 2, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 3, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
-      { pin: 4, row: "top", color: "ORG", circuit: "1610", signal: "RH Wheel Spd Lo Ref", note: "To brake pad wear sensor loop" },
+      { pin: 4, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "Unused on SS / SS 1LE / ZL1 (Z/28 RPO J57 carbon-ceramic brake pad wear sensor loop only, Ckt 1610)" },
       { pin: 5, row: "top", color: "PPL", circuit: "333", signal: "Brake Fluid Level Sens Sig", note: "Master cylinder reservoir switch" },
       { pin: 6, row: "top", color: "TAN", circuit: "833", signal: "Low Reference", note: "Right Front wheel speed sensor (pin 2)" },
       { pin: 7, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
@@ -575,7 +575,7 @@
       { pin: 33, row: "bot", color: "TAN", circuit: "884", signal: "LR Wheel Spd Sens Sig", note: "Left Rear wheel speed sensor (pin 1)" },
       { pin: 34, row: "bot", color: "YEL", circuit: "873", signal: "Low Reference", note: "Left Front wheel speed sensor (pin 2)" },
       { pin: 35, row: "bot", color: "LT BLU", circuit: "5986", signal: "Serial Data Comm Enable", note: "Computer Data Lines System" },
-      { pin: 36, row: "bot", color: "BRN", circuit: "7448", signal: "Relay Coil Ctrl", note: "Via X102 pin 26 (notes 3.6L booster pump relay)" },
+      { pin: 36, row: "bot", color: null, circuit: null, signal: "Empty / Unused", note: "Unused on 6.2L SS / SS 1LE (3.6L LFX electric brake booster vacuum pump relay only, Ckt 7448)" },
       { pin: 37, row: "bot", color: "DK BLU", circuit: "6105", signal: "Hi Spd GMLAN Ser Data (+)", note: "Computer Data Lines System" },
       { pin: 38, row: "bot", color: "BLK", circuit: "1050", signal: "Ground", note: "G102 (lower right engine compt)", large: true }
     ];
@@ -919,7 +919,7 @@
         { lbl: "Checked", val: `${checkedCount} / ${POPULATED}` },
         { lbl: "Remaining", val: remaining },
         { lbl: "Needs Fixing", val: flaggedCount, warn: flaggedCount > 0 },
-        { lbl: "Empty Cavities", val: 14 }
+        { lbl: "Empty Cavities", val: PINS.length - POPULATED }
       ].map(m => `<div class="metric ${m.warn ? 'has-warn' : ''}"><div class="metric-val">${m.val}</div><div class="metric-lbl">${m.lbl}</div></div>`).join("");
 
       renderSeg(document.getElementById("orient-seg"), [
