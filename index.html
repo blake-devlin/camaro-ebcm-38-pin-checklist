@@ -571,7 +571,7 @@
       { pin: 29, row: "bot", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 30, row: "bot", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 31, row: "bot", color: "WHT", circuit: "883", signal: "Low Reference", note: "Right Rear wheel speed sensor (pin 2)" },
-      { pin: 32, row: "bot", color: "DK GRN", circuit: "2087", signal: "12-Volt Reference", note: "Via X104 pin 12 to accel & steering angle sensors" },
+      { pin: 32, row: "bot", color: "DK GRN", circuit: "2087", signal: "12-Volt Reference", note: "Via X104 pin 12 to accel & steering angle sensors · White wire color unverified as original factory wire" },
       { pin: 33, row: "bot", color: "TAN", circuit: "884", signal: "LR Wheel Spd Sens Sig", note: "Left Rear wheel speed sensor (pin 1)" },
       { pin: 34, row: "bot", color: "YEL", circuit: "873", signal: "Low Reference", note: "Left Front wheel speed sensor (pin 2)" },
       { pin: 35, row: "bot", color: "LT BLU", circuit: "5986", signal: "Serial Data Comm Enable", note: "Computer Data Lines System" },
@@ -615,7 +615,12 @@
       14: { label: "PNK", base: "#EC407A", stripe: null, ink: "#FFFFFF" },
       15: { label: "PNK", base: "#EC407A", stripe: null, ink: "#FFFFFF" },
       26: { label: "BLK", base: "#212121", stripe: null, ink: "#FFFFFF" },
-      27: { label: "BLK", base: "#212121", stripe: null, ink: "#FFFFFF" }
+      27: { label: "BLK", base: "#212121", stripe: null, ink: "#FFFFFF" },
+      32: { label: "WHT", base: "#F5F5F5", stripe: null, ink: "#1A1A1A" },
+      33: { label: "GRN", base: "#2E7D32", stripe: null, ink: "#FFFFFF" },
+      35: { label: "YEL", base: "#FDD835", stripe: null, ink: "#1A1A1A" },
+      37: { label: "BLK", base: "#212121", stripe: null, ink: "#FFFFFF" },
+      38: { label: "BLU", base: "#1976D2", stripe: null, ink: "#FFFFFF" }
     };
     const ISSUE_STATUSES = ["Damaged seal", "Damaged terminal", "Other issue"];
     const POPULATED = PINS.filter(p => p.color !== null).length;
