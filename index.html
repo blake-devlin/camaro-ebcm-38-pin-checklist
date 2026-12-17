@@ -228,6 +228,136 @@
       margin-top: 10px;
     }
     .callout.warn { border-left-color: var(--warn-border); background: var(--warn-bg); }
+    .metric.has-warn { border-color: var(--warn-border); background: var(--warn-bg); }
+    .metric.has-warn .metric-val { color: #b45309; }
+    @media (prefers-color-scheme: dark) {
+      .metric.has-warn .metric-val { color: #fbbf24; }
+    }
+    .svg-warn-banner {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .detail-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .detail-issue {
+      flex-basis: 100%;
+      margin-top: 2px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .issue-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #92400e;
+      background: rgba(245, 158, 11, 0.2);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 3px;
+    }
+    @media (prefers-color-scheme: dark) {
+      .issue-tag { color: #fde68a; background: rgba(245, 158, 11, 0.25); }
+    }
+    .pin-row.flagged { border-color: var(--warn-border); background: var(--warn-bg); }
+    .pin-row.flagged.checked { border-color: var(--warn-border); }
+    .flag-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-2);
+      padding: 8px 10px;
+      min-height: 40px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .flag-btn.active {
+      background: var(--warn-border);
+      border-color: var(--warn-border);
+      color: #111827;
+    }
+    .btn-warn {
+      background: var(--warn-border);
+      border-color: var(--warn-border);
+      color: #111827;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.52);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 540px) {
+      .modal-backdrop { align-items: center; }
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+    .modal-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 4px; }
+    .modal-sub { font-size: 0.85rem; color: var(--text-2); margin: 0 0 12px; }
+    .status-picks { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .status-pick {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .status-pick.active {
+      background: var(--warn-border);
+      border-color: var(--warn-border);
+      color: #111827;
+    }
+    .modal-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 14px;
+      font-family: inherit;
+    }
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
   </style>
 </head>
 <body>
@@ -263,6 +393,20 @@
       <strong>Repeated wire colors:</strong> Double-check pin numbers for TAN (6, 14, 15, 33), LT BLU (21, 24, 35), RED/BLK (1, 25), BLK (13, 38), TAN/BLK (26, 27), DK GRN (18, 32), ORG (4, 20), and BRN (19, 36).
     </div>
   </main>
+
+  <div class="modal-backdrop" id="issue-modal" role="dialog" aria-modal="true" aria-labelledby="issue-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-title" id="issue-modal-title">Flag Issue</div>
+      <div class="modal-sub" id="issue-modal-sub">Marked as Needs fixing before install</div>
+      <div class="status-picks" id="issue-status-picks"></div>
+      <input type="text" class="modal-input" id="issue-note-input" placeholder="Short note (e.g., torn weather seal, bent lock tab)..." maxlength="180" />
+      <div class="modal-actions">
+        <button type="button" class="btn" id="issue-clear-btn" style="margin-right:auto;display:none;">Clear Flag</button>
+        <button type="button" class="btn" id="issue-cancel-btn">Cancel</button>
+        <button type="button" class="btn btn-warn" id="issue-save-btn">Save Flag</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const WIRE_STYLES = {
@@ -323,6 +467,8 @@
     ];
 
     const STORAGE_KEY = "camaro_ebcm_38pin_checked_v1";
+    const ISSUES_KEY = "camaro_ebcm_38pin_issues_v1";
+    const ISSUE_STATUSES = ["Damaged seal", "Damaged terminal", "Other issue"];
     const POPULATED = PINS.filter(p => p.color !== null).length;
 
     let state = {
@@ -331,11 +477,59 @@
       rowFilter: "all",
       query: "",
       selectedPin: 1,
-      checked: JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")
+      checked: JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"),
+      issues: JSON.parse(localStorage.getItem(ISSUES_KEY) || "{}"),
+      modalPin: null,
+      modalStatus: ISSUE_STATUSES[0]
     };
 
     function saveChecked() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.checked));
+    }
+
+    function saveIssues() {
+      localStorage.setItem(ISSUES_KEY, JSON.stringify(state.issues));
+    }
+
+    function escHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
+
+    function openIssueModal(pin) {
+      const p = PINS.find(x => x.pin === pin);
+      if (!p || p.color === null) return;
+      state.selectedPin = pin;
+      state.modalPin = pin;
+      const existing = state.issues[pin];
+      state.modalStatus = existing ? existing.status : ISSUE_STATUSES[0];
+      document.getElementById("issue-modal-title").textContent = `Pin ${p.pin} — ${p.color}${p.circuit ? ` (Ckt ${p.circuit})` : ""}`;
+      document.getElementById("issue-modal-sub").textContent = "Flagged as: Needs fixing before install";
+      document.getElementById("issue-note-input").value = existing ? (existing.note || "") : "";
+      document.getElementById("issue-clear-btn").style.display = existing ? "inline-block" : "none";
+      renderIssueStatusPicks();
+      document.getElementById("issue-modal").classList.add("open");
+      render();
+    }
+
+    function closeIssueModal() {
+      state.modalPin = null;
+      document.getElementById("issue-modal").classList.remove("open");
+    }
+
+    function renderIssueStatusPicks() {
+      const el = document.getElementById("issue-status-picks");
+      el.innerHTML = ISSUE_STATUSES.map(st =>
+        `<button type="button" class="status-pick ${state.modalStatus === st ? 'active' : ''}" data-st="${escHtml(st)}">${escHtml(st)}</button>`
+      ).join("");
+      el.querySelectorAll("button").forEach(b => {
+        b.onclick = () => { state.modalStatus = b.dataset.st; renderIssueStatusPicks(); };
+      });
+    }
+
+    function clearIssue(pin) {
+      delete state.issues[pin];
+      saveIssues();
+      render();
     }
 
     function swatchBg(color) {
@@ -355,19 +549,32 @@
       render();
     }
 
+    function handleDiagramPinClick(pin) {
+      const p = PINS.find(x => x.pin === pin);
+      if (!p) return;
+      if (p.color === null || state.issues[pin]) {
+        state.selectedPin = pin;
+        render();
+        return;
+      }
+      togglePin(pin);
+    }
+
     function svgPin(p, x, y, w, h) {
       const isUnused = p.color === null;
+      const isFlagged = !isUnused && !!state.issues[p.pin];
       const isChecked = !isUnused && !!state.checked[p.pin];
       const isSelected = state.selectedPin === p.pin;
       const ws = p.color ? WIRE_STYLES[p.color] : null;
       const fill = ws ? ws.base : "var(--bg-subtle)";
       const ink = ws ? ws.ink : "var(--text-3)";
-      const stroke = isSelected ? "var(--focus)" : isChecked ? "var(--success)" : "var(--border-strong)";
-      const sw = isSelected ? 3 : isChecked ? 2.5 : 1.25;
+      const stroke = isFlagged ? "#f59e0b" : isSelected ? "var(--focus)" : isChecked ? "var(--success)" : "var(--border-strong)";
+      const sw = isFlagged ? 3.2 : isSelected ? 3 : isChecked ? 2.5 : 1.25;
       const op = isUnused ? 0.75 : isChecked ? 0.35 : 1;
       const stripe = ws && ws.stripe ? `<line x1="${x+4}" y1="${y+h-4}" x2="${x+w-4}" y2="${y+4}" stroke="${ws.stripe}" stroke-width="4" stroke-opacity="${isChecked?0.35:0.9}" />` : "";
       const unusedX = isUnused ? `<line x1="${x+5}" y1="${y+5}" x2="${x+w-5}" y2="${y+h-5}" stroke="var(--unused-x)" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.85" /><line x1="${x+w-5}" y1="${y+5}" x2="${x+5}" y2="${y+h-5}" stroke="var(--unused-x)" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.85" />` : "";
       const dot = isChecked ? `<circle cx="${x+w-7}" cy="${y+7}" r="6" fill="var(--success)" />` : "";
+      const warnBadge = isFlagged ? `<circle cx="${x+8}" cy="${y+8}" r="7.5" fill="#f59e0b" stroke="#111827" stroke-width="1.2" /><text x="${x+8}" y="${y+11.5}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#111827">!</text>` : "";
       const numStyle = isUnused ? `style="paint-order:stroke;stroke:var(--bg-subtle);stroke-width:3px;stroke-linejoin:round;"` : "";
       return `<g data-pin="${p.pin}" style="cursor:${isUnused?'default':'pointer'};">
         <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="${sw}" ${isUnused?'stroke-dasharray="3 2"':''} />
@@ -375,6 +582,7 @@
         ${unusedX}
         <text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" font-size="${p.large?14:12}" font-weight="700" fill="${isChecked?'var(--text)':ink}" ${numStyle}>${p.pin}</text>
         ${dot}
+        ${warnBadge}
       </g>`;
     }
 
@@ -445,14 +653,15 @@
 
     function render() {
       const checkedCount = PINS.filter(p => p.color && state.checked[p.pin]).length;
+      const flaggedCount = PINS.filter(p => p.color && state.issues[p.pin]).length;
       const remaining = POPULATED - checkedCount;
 
       document.getElementById("metrics").innerHTML = [
         { lbl: "Checked", val: `${checkedCount} / ${POPULATED}` },
         { lbl: "Remaining", val: remaining },
-        { lbl: "Empty Cavities", val: 14 },
-        { lbl: "Total Pins", val: 38 }
-      ].map(m => `<div class="metric"><div class="metric-val">${m.val}</div><div class="metric-lbl">${m.lbl}</div></div>`).join("");
+        { lbl: "Needs Fixing", val: flaggedCount, warn: flaggedCount > 0 },
+        { lbl: "Empty Cavities", val: 14 }
+      ].map(m => `<div class="metric ${m.warn ? 'has-warn' : ''}"><div class="metric-val">${m.val}</div><div class="metric-lbl">${m.lbl}</div></div>`).join("");
 
       renderSeg(document.getElementById("orient-seg"), [
         { value: "vertical", label: "Vertical (iPhone)" },
@@ -460,14 +669,18 @@
       ], state.orientation, v => { state.orientation = v; render(); });
 
       const svgBox = document.getElementById("connector-svg");
-      svgBox.innerHTML = renderSvg();
+      const warnBanner = flaggedCount > 0
+        ? `<div class="svg-warn-banner"><span>⚠</span><span>${flaggedCount} pin${flaggedCount === 1 ? "" : "s"} marked “Needs fixing before install” — tap a flagged pin to view note</span></div>`
+        : "";
+      svgBox.innerHTML = renderSvg() + warnBanner;
       svgBox.querySelectorAll("g[data-pin]").forEach(g => {
-        g.onclick = () => togglePin(Number(g.dataset.pin));
+        g.onclick = () => handleDiagramPinClick(Number(g.dataset.pin));
       });
 
       const ap = PINS.find(p => p.pin === state.selectedPin) || PINS[0];
       const ws = ap.color ? WIRE_STYLES[ap.color] : null;
       const isChecked = !!state.checked[ap.pin];
+      const apIssue = ap.color ? state.issues[ap.pin] : null;
       document.getElementById("detail-bar").innerHTML = `
         <div class="detail-left">
           <div class="swatch" style="background:${swatchBg(ap.color)};color:${ws?ws.ink:'var(--text-3)'};">${ap.pin}</div>
@@ -476,15 +689,29 @@
             <div class="pin-sub">${ap.signal} · ${ap.note}</div>
           </div>
         </div>
-        ${ap.color ? `<button type="button" class="btn ${isChecked?'':'btn-primary'}" id="detail-toggle">${isChecked?'Checked — Tap to Undo':'Mark Pin Checked'}</button>` : `<span class="unused-pill">Unused — Not Checkable</span>`}
+        <div class="detail-actions">
+          ${ap.color ? `<button type="button" class="btn ${isChecked?'':'btn-primary'}" id="detail-toggle">${isChecked?'Checked — Tap to Undo':'Mark Pin Checked'}</button><button type="button" class="btn ${apIssue?'btn-warn':''}" id="detail-flag">${apIssue?'Edit Issue':'Flag Issue'}</button>` : `<span class="unused-pill">Unused — Not Checkable</span>`}
+        </div>
+        ${apIssue ? `<div class="detail-issue">
+          <div style="flex:1;min-width:180px;">
+            <div style="font-weight:700;font-size:0.86rem;">⚠ Needs fixing before install — ${escHtml(apIssue.status)}</div>
+            ${apIssue.note ? `<div class="pin-sub" style="margin-top:2px;">${escHtml(apIssue.note)}</div>` : ""}
+          </div>
+          <button type="button" class="btn" id="detail-clear-flag">Clear Flag</button>
+        </div>` : ""}
       `;
       const dt = document.getElementById("detail-toggle");
       if (dt) dt.onclick = () => togglePin(ap.pin);
+      const df = document.getElementById("detail-flag");
+      if (df) df.onclick = () => openIssueModal(ap.pin);
+      const dcf = document.getElementById("detail-clear-flag");
+      if (dcf) dcf.onclick = () => clearIssue(ap.pin);
 
       renderSeg(document.getElementById("filter-seg"), [
         { value: "populated", label: `Populated (${POPULATED})` },
         { value: "remaining", label: `Left (${remaining})` },
         { value: "checked", label: `Done (${checkedCount})` },
+        { value: "flagged", label: `Needs Fixing (${flaggedCount})` },
         { value: "all", label: "All 38" }
       ], state.filter, v => { state.filter = v; render(); });
 
@@ -501,27 +728,39 @@
         if (state.filter === "populated" && !p.color) return false;
         if (state.filter === "remaining" && (!p.color || state.checked[p.pin])) return false;
         if (state.filter === "checked" && !state.checked[p.pin]) return false;
+        if (state.filter === "flagged" && (!p.color || !state.issues[p.pin])) return false;
         if (!q) return true;
-        return `${p.pin} ${p.color||"empty"} ${p.circuit||""} ${p.signal} ${p.note}`.toLowerCase().includes(q);
+        const iss = state.issues[p.pin];
+        const issText = iss ? `needs fixing ${iss.status} ${iss.note || ""}` : "";
+        return `${p.pin} ${p.color||"empty"} ${p.circuit||""} ${p.signal} ${p.note} ${issText}`.toLowerCase().includes(q);
       });
 
       const listEl = document.getElementById("pin-list");
       listEl.innerHTML = list.map(p => {
         const isUnused = p.color === null;
+        const issue = !isUnused ? state.issues[p.pin] : null;
         const c = !isUnused && !!state.checked[p.pin];
         const w = p.color ? WIRE_STYLES[p.color] : null;
-        return `<div class="pin-row ${c?'checked':''} ${p.pin===state.selectedPin?'selected':''} ${isUnused?'empty':''}" data-pin="${p.pin}" ${isUnused?'aria-disabled="true"':''}>
+        return `<div class="pin-row ${c?'checked':''} ${issue?'flagged':''} ${p.pin===state.selectedPin?'selected':''} ${isUnused?'empty':''}" data-pin="${p.pin}" ${isUnused?'aria-disabled="true"':''}>
           ${isUnused ? `<div class="unused-mark" aria-hidden="true">✕</div>` : `<div class="checkbox">${c?'✓':''}</div>`}
           <div class="swatch" style="width:42px;height:36px;background:${swatchBg(p.color)};color:${w?w.ink:'var(--text-3)'};">${p.pin}</div>
           <div style="flex:1;min-width:0;">
             <div><span class="pin-title">${p.color || "EMPTY / UNUSED"}</span> ${p.circuit ? `<span class="pin-note">Ckt ${p.circuit}</span>` : ""}</div>
             <div class="pin-sub">${p.signal}</div>
             <div class="pin-note">${p.note}</div>
+            ${issue ? `<div class="issue-tag">⚠ Needs fixing before install · ${escHtml(issue.status)}${issue.note ? ` — ${escHtml(issue.note)}` : ""}</div>` : ""}
           </div>
+          ${!isUnused ? `<button type="button" class="flag-btn ${issue?'active':''}" data-flag-pin="${p.pin}">${issue?'⚠ Edit':'Flag'}</button>` : ""}
         </div>`;
       }).join("");
       listEl.querySelectorAll(".pin-row:not(.empty)").forEach(r => {
         r.onclick = () => togglePin(Number(r.dataset.pin));
+      });
+      listEl.querySelectorAll("button[data-flag-pin]").forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          openIssueModal(Number(btn.dataset.flagPin));
+        };
       });
     }
 
@@ -533,6 +772,24 @@
       state.checked = {};
       saveChecked();
       render();
+    };
+
+    document.getElementById("issue-cancel-btn").onclick = closeIssueModal;
+    document.getElementById("issue-modal").onclick = (e) => {
+      if (e.target.id === "issue-modal") closeIssueModal();
+    };
+    document.getElementById("issue-save-btn").onclick = () => {
+      if (state.modalPin === null) return;
+      const note = document.getElementById("issue-note-input").value.trim();
+      state.issues[state.modalPin] = { status: state.modalStatus, note };
+      saveIssues();
+      closeIssueModal();
+      render();
+    };
+    document.getElementById("issue-clear-btn").onclick = () => {
+      if (state.modalPin === null) return;
+      clearIssue(state.modalPin);
+      closeIssueModal();
     };
 
     render();
