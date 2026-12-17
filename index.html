@@ -611,6 +611,12 @@
     const STORAGE_KEY = "camaro_ebcm_38pin_checked_v1";
     const ISSUES_KEY = "camaro_ebcm_38pin_issues_v1";
     const COLORS_KEY = "camaro_ebcm_38pin_colors_v1";
+    const DEFAULT_COLOR_OVERRIDES = {
+      15: { label: "PNK", base: "#EC407A", stripe: null, ink: "#FFFFFF" },
+      20: { label: "PNK", base: "#EC407A", stripe: null, ink: "#FFFFFF" },
+      26: { label: "BLK", base: "#212121", stripe: null, ink: "#FFFFFF" },
+      27: { label: "BLK", base: "#212121", stripe: null, ink: "#FFFFFF" }
+    };
     const ISSUE_STATUSES = ["Damaged seal", "Damaged terminal", "Other issue"];
     const POPULATED = PINS.filter(p => p.color !== null).length;
 
@@ -622,7 +628,7 @@
       selectedPin: 1,
       checked: JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"),
       issues: JSON.parse(localStorage.getItem(ISSUES_KEY) || "{}"),
-      colors: JSON.parse(localStorage.getItem(COLORS_KEY) || "{}"),
+      colors: { ...DEFAULT_COLOR_OVERRIDES, ...JSON.parse(localStorage.getItem(COLORS_KEY) || "{}") },
       colorPickerOpen: false,
       modalPin: null,
       modalStatus: ISSUE_STATUSES[0]
@@ -672,7 +678,11 @@
       const p = PINS.find(x => x.pin === pin);
       if (!p || p.color === null) return;
       if (!wireObj || (wireObj.label === p.color && wireObj.base === WIRE_STYLES[p.color]?.base && (wireObj.stripe || null) === (WIRE_STYLES[p.color]?.stripe || null))) {
-        delete state.colors[pin];
+        if (DEFAULT_COLOR_OVERRIDES[pin]) {
+          state.colors[pin] = null;
+        } else {
+          delete state.colors[pin];
+        }
       } else {
         state.colors[pin] = {
           label: wireObj.label,
