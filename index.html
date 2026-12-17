@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>2015 Camaro 6.2L EBCM 38-Pin Checklist</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f4f5f7;
+      --bg-card: #ffffff;
+      --text: #111827;
+      --text-2: #4b5563;
+      --text-3: #6b7280;
+      --border: #d1d5db;
+      --border-strong: #6b7280;
+      --focus: #2563eb;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --info-bg: #eff6ff;
+      --info-border: #3b82f6;
+      --radius: 12px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --bg-subtle: #1a1e26;
+        --bg-card: #161920;
+        --text: #f3f4f6;
+        --text-2: #cbd5e1;
+        --text-3: #94a3b8;
+        --border: #2e3440;
+        --border-strong: #64748b;
+        --focus: #60a5fa;
+        --success: #22c55e;
+        --success-bg: #052e16;
+        --warn-bg: #2e1f05;
+        --warn-border: #f59e0b;
+        --info-bg: #0c1f3d;
+        --info-border: #60a5fa;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: env(safe-area-inset-top) 14px calc(28px + env(safe-area-inset-bottom)) 14px;
+    }
+    main { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 1.35rem; margin: 16px 0 6px; line-height: 1.25; }
+    h2 { font-size: 1.05rem; margin: 22px 0 8px; }
+    .subtitle { color: var(--text-2); font-size: 0.92rem; margin: 0 0 14px; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 480px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+    .metric {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+    }
+    .metric-val { font-size: 1.25rem; font-weight: 700; }
+    .metric-lbl { font-size: 0.78rem; color: var(--text-3); }
+    .seg {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      padding: 7px 11px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg button.active {
+      background: var(--bg-card);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+    }
+    .row-between {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: var(--bg-card);
+    }
+    .detail-bar {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: var(--bg-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .detail-left { display: flex; align-items: center; gap: 10px; flex: 1 1 220px; }
+    .swatch {
+      width: 44px;
+      height: 40px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--focus);
+      border-color: var(--focus);
+      color: #ffffff;
+    }
+    input[type="search"] {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+    .pin-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .pin-row {
+      min-height: 60px;
+      padding: 11px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .pin-row.checked { background: var(--success-bg); border-color: var(--success); }
+    .pin-row.selected { border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
+    .pin-row.empty { opacity: 0.62; }
+    .checkbox {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .pin-row.checked .checkbox {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    .pin-title { font-weight: 600; font-size: 0.95rem; }
+    .pin-row.checked .pin-title { text-decoration: line-through; }
+    .pin-sub { font-size: 0.84rem; color: var(--text-2); }
+    .pin-note { font-size: 0.78rem; color: var(--text-3); }
+    .callout {
+      border-left: 4px solid var(--info-border);
+      background: var(--info-bg);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      margin-top: 10px;
+    }
+    .callout.warn { border-left-color: var(--warn-border); background: var(--warn-bg); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>2015 Camaro 6.2L EBCM 38-Pin Checklist</h1>
+    <p class="subtitle">38-pin 280 GT Series, Sealed (BK) connector. Tap any pin on the diagram or list to check it off. Progress saves automatically in your browser.</p>
+
+    <div class="metrics" id="metrics"></div>
+
+    <div class="row-between">
+      <h2 style="margin:0;">Connector Map</h2>
+      <div class="seg" id="orient-seg"></div>
+    </div>
+    <div class="card" id="connector-svg"></div>
+    <div class="detail-bar" id="detail-bar"></div>
+
+    <div class="row-between" style="margin-top:20px;">
+      <h2 style="margin:0;">Terminal Checklist</h2>
+      <button class="btn" id="reset-btn" type="button">Reset All</button>
+    </div>
+    <input type="search" id="search-input" placeholder="Search pin, color (TAN, LT BLU), circuit, or signal..." />
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+      <div class="seg" id="filter-seg"></div>
+      <div class="seg" id="row-seg"></div>
+    </div>
+    <div class="pin-list" id="pin-list"></div>
+
+    <h2>Orientation & Duplicate-Color Watchouts</h2>
+    <div class="callout">
+      <strong>Right-side up (horizontal):</strong> Large latch on the right, rounded end with alignment rib on the left, small keying bump on the top-right rim above Pin 1. Paired 4-3-4 small-pin rows (2–12 and 14–24) sit in the upper two-thirds; four 3-pin rectangular blocks (26–37) and square end cavities (25, 38) sit along the bottom.
+    </div>
+    <div class="callout warn">
+      <strong>Repeated wire colors:</strong> Double-check pin numbers for TAN (6, 14, 15, 33), LT BLU (21, 24, 35), RED/BLK (1, 25), BLK (13, 38), TAN/BLK (26, 27), DK GRN (18, 32), ORG (4, 20), and BRN (19, 36).
+    </div>
+  </main>
+
+  <script>
+    const WIRE_STYLES = {
+      "RED/BLK": { base: "#C62828", stripe: "#1A1A1A", ink: "#FFFFFF" },
+      "ORG": { base: "#EF6C00", ink: "#FFFFFF" },
+      "PPL": { base: "#7B1FA2", ink: "#FFFFFF" },
+      "TAN": { base: "#D2B48C", ink: "#1A1A1A" },
+      "TAN/WHT": { base: "#D2B48C", stripe: "#FFFFFF", ink: "#1A1A1A" },
+      "TAN/BLK": { base: "#D2B48C", stripe: "#1A1A1A", ink: "#1A1A1A" },
+      "BLK": { base: "#212121", ink: "#FFFFFF" },
+      "DK GRN": { base: "#1B5E20", ink: "#FFFFFF" },
+      "BRN": { base: "#6D4C41", ink: "#FFFFFF" },
+      "LT BLU": { base: "#42A5F5", ink: "#0D1B2A" },
+      "DK BLU": { base: "#0D47A1", ink: "#FFFFFF" },
+      "WHT": { base: "#F5F5F5", ink: "#1A1A1A" },
+      "YEL": { base: "#FDD835", ink: "#1A1A1A" }
+    };
+
+    const PINS = [
+      { pin: 1, row: "top", color: "RED/BLK", circuit: "442", signal: "Battery Positive Voltage", note: "40A ABS Pump Fuse (pin 35)", large: true },
+      { pin: 2, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
+      { pin: 3, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
+      { pin: 4, row: "top", color: "ORG", circuit: "1610", signal: "RH Wheel Spd Lo Ref", note: "To brake pad wear sensor loop" },
+      { pin: 5, row: "top", color: "PPL", circuit: "333", signal: "Brake Fluid Level Sens Sig", note: "Master cylinder reservoir switch" },
+      { pin: 6, row: "top", color: "TAN", circuit: "833", signal: "Low Reference", note: "Right Front wheel speed sensor (pin 2)" },
+      { pin: 7, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
+      { pin: 8, row: "top", color: "TAN/WHT", circuit: "1384", signal: "Ctrl Sw Sig", note: "Via X103 pin C" },
+      { pin: 9, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
+      { pin: 10, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
+      { pin: 11, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
+      { pin: 12, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
+      { pin: 13, row: "top", color: "BLK", circuit: "1050", signal: "Ground", note: "G102 (lower right engine compt)", large: true },
+      { pin: 14, row: "mid", color: "TAN", circuit: "2501", signal: "Hi Spd GMLAN Ser Data Bus (-)", note: "Continues to diagram page 2" },
+      { pin: 15, row: "mid", color: "TAN", circuit: "2501", signal: "Hi Spd GMLAN Ser Data Bus (-)", note: "Computer Data Lines System" },
+      { pin: 16, row: "mid", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
+      { pin: 17, row: "mid", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
+      { pin: 18, row: "mid", color: "DK GRN", circuit: "872", signal: "RF Wheel Spd Sens Sig", note: "Right Front wheel speed sensor (pin 1)" },
+      { pin: 19, row: "mid", color: "BRN", circuit: "882", signal: "RR Wheel Spd Sens Sig", note: "Right Rear wheel speed sensor (pin 1)" },
+      { pin: 20, row: "mid", color: "ORG", circuit: "885", signal: "Low Reference", note: "Left Rear wheel speed sensor (pin 2)" },
+      { pin: 21, row: "mid", color: "LT BLU", circuit: "830", signal: "LF Wheel Spd Sens Sig", note: "Left Front wheel speed sensor (pin 1)" },
+      { pin: 22, row: "mid", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
+      { pin: 23, row: "mid", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
+      { pin: 24, row: "mid", color: "LT BLU", circuit: "6106", signal: "Hi Spd GMLAN Serial Data (-)", note: "Computer Data Lines System" },
+      { pin: 25, row: "bot", color: "RED/BLK", circuit: "1042", signal: "Battery Positive Voltage", note: "25A ABS Valve Fuse (X1 pin 2)", large: true },
+      { pin: 26, row: "bot", color: "TAN/BLK", circuit: "2500", signal: "Hi Spd GMLAN Ser Data Bus (+)", note: "Continues to diagram page 2" },
+      { pin: 27, row: "bot", color: "TAN/BLK", circuit: "2500", signal: "Hi Spd GMLAN Ser Data Bus (+)", note: "Computer Data Lines System" },
+      { pin: 28, row: "bot", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
+      { pin: 29, row: "bot", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
+      { pin: 30, row: "bot", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
+      { pin: 31, row: "bot", color: "WHT", circuit: "883", signal: "Low Reference", note: "Right Rear wheel speed sensor (pin 2)" },
+      { pin: 32, row: "bot", color: "DK GRN", circuit: "2087", signal: "12-Volt Reference", note: "Via X104 pin 12 to accel & steering angle sensors" },
+      { pin: 33, row: "bot", color: "TAN", circuit: "884", signal: "LR Wheel Spd Sens Sig", note: "Left Rear wheel speed sensor (pin 1)" },
+      { pin: 34, row: "bot", color: "YEL", circuit: "873", signal: "Low Reference", note: "Left Front wheel speed sensor (pin 2)" },
+      { pin: 35, row: "bot", color: "LT BLU", circuit: "5986", signal: "Serial Data Comm Enable", note: "Computer Data Lines System" },
+      { pin: 36, row: "bot", color: "BRN", circuit: "7448", signal: "Relay Coil Ctrl", note: "Via X102 pin 26 (notes 3.6L booster pump relay)" },
+      { pin: 37, row: "bot", color: "DK BLU", circuit: "6105", signal: "Hi Spd GMLAN Ser Data (+)", note: "Computer Data Lines System" },
+      { pin: 38, row: "bot", color: "BLK", circuit: "1050", signal: "Ground", note: "G102 (lower right engine compt)", large: true }
+    ];
+
+    const STORAGE_KEY = "camaro_ebcm_38pin_checked_v1";
+    const POPULATED = PINS.filter(p => p.color !== null).length;
+
+    let state = {
+      orientation: "vertical",
+      filter: "populated",
+      rowFilter: "all",
+      query: "",
+      selectedPin: 1,
+      checked: JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")
+    };
+
+    function saveChecked() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.checked));
+    }
+
+    function swatchBg(color) {
+      if (!color) return "var(--bg-subtle)";
+      const s = WIRE_STYLES[color];
+      if (!s.stripe) return s.base;
+      return `linear-gradient(135deg, ${s.base} 0%, ${s.base} 56%, ${s.stripe} 56%, ${s.stripe} 78%, ${s.base} 78%, ${s.base} 100%)`;
+    }
+
+    function togglePin(pin) {
+      const p = PINS.find(x => x.pin === pin);
+      state.selectedPin = pin;
+      if (p && p.color !== null) {
+        state.checked[pin] = !state.checked[pin];
+        saveChecked();
+      }
+      render();
+    }
+
+    function svgPin(p, x, y, w, h) {
+      const isChecked = !!state.checked[p.pin];
+      const isSelected = state.selectedPin === p.pin;
+      const ws = p.color ? WIRE_STYLES[p.color] : null;
+      const fill = ws ? ws.base : "var(--bg-subtle)";
+      const ink = ws ? ws.ink : "var(--text-3)";
+      const stroke = isSelected ? "var(--focus)" : isChecked ? "var(--success)" : "var(--border-strong)";
+      const sw = isSelected ? 3 : isChecked ? 2.5 : 1.25;
+      const op = p.color === null ? 0.55 : isChecked ? 0.35 : 1;
+      const stripe = ws && ws.stripe ? `<line x1="${x+4}" y1="${y+h-4}" x2="${x+w-4}" y2="${y+4}" stroke="${ws.stripe}" stroke-width="4" stroke-opacity="${isChecked?0.35:0.9}" />` : "";
+      const dot = isChecked ? `<circle cx="${x+w-7}" cy="${y+7}" r="6" fill="var(--success)" />` : "";
+      return `<g data-pin="${p.pin}" style="cursor:pointer;">
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="${sw}" />
+        ${stripe}
+        <text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" font-size="${p.large?14:12}" font-weight="700" fill="${isChecked?'var(--text)':ink}">${p.pin}</text>
+        ${dot}
+      </g>`;
+    }
+
+    function renderSvg() {
+      const topMid = PINS.filter(p => p.pin >= 2 && p.pin <= 12);
+      const midRow = PINS.filter(p => p.pin >= 14 && p.pin <= 24);
+      const botMid = PINS.filter(p => p.pin >= 26 && p.pin <= 37);
+
+      if (state.orientation === "vertical") {
+        const slotY = (idx, total, sY, eY, gaps) => {
+          const span = eY - sY;
+          const extra = gaps.filter(g => idx >= g).length * 10;
+          const cellH = (span - gaps.length * 10) / total;
+          return { y: sY + idx * cellH + extra, h: cellH - 4 };
+        };
+        let pinsHtml = "";
+        pinsHtml += svgPin(PINS[0], 62, 96, 92, 48);
+        pinsHtml += svgPin(PINS[24], 166, 96, 92, 48);
+        pinsHtml += svgPin(PINS[12], 62, 658, 92, 48);
+        pinsHtml += svgPin(PINS[37], 166, 658, 92, 48);
+        topMid.forEach((p, i) => { const pos = slotY(i, 11, 156, 648, [4, 7]); pinsHtml += svgPin(p, 62, pos.y, 44, pos.h); });
+        midRow.forEach((p, i) => { const pos = slotY(i, 11, 156, 648, [4, 7]); pinsHtml += svgPin(p, 112, pos.y, 44, pos.h); });
+        botMid.forEach((p, i) => { const pos = slotY(i, 12, 156, 648, [3, 6, 9]); pinsHtml += svgPin(p, 174, pos.y, 84, pos.h); });
+        return `<svg viewBox="0 0 320 760" style="width:100%;max-width:360px;height:auto;display:block;margin:0 auto;">
+          <rect x="64" y="14" width="192" height="64" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="2" />
+          <text x="160" y="44" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text-2)">LATCH (TOP)</text>
+          <text x="160" y="61" text-anchor="middle" font-size="11" fill="var(--text-3)">COUNTS TOP TO BOTTOM</text>
+          <rect x="44" y="78" width="232" height="646" rx="24" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="2.5" />
+          <rect x="34" y="102" width="10" height="20" rx="3" fill="var(--border-strong)" />
+          <rect x="152" y="724" width="16" height="14" rx="3" fill="var(--border-strong)" />
+          <text x="160" y="752" text-anchor="middle" font-size="11" fill="var(--text-3)">ROUNDED END + RIB (BOTTOM)</text>
+          ${pinsHtml}
+        </svg>`;
+      }
+
+      const slotX = (idx, total, sX, eX, gaps) => {
+        const span = eX - sX;
+        const extra = gaps.filter(g => idx >= g).length * 10;
+        const cellW = (span - gaps.length * 10) / total;
+        return { x: sX + idx * cellW + extra, w: cellW - 4 };
+      };
+      let pinsHtml = "";
+      pinsHtml += svgPin(PINS[12], 44, 46, 56, 72);
+      pinsHtml += svgPin(PINS[37], 44, 130, 56, 68);
+      pinsHtml += svgPin(PINS[0], 686, 46, 56, 72);
+      pinsHtml += svgPin(PINS[24], 686, 130, 56, 68);
+      topMid.forEach((p, i) => { const pos = slotX(10 - i, 11, 114, 676, [4, 7]); pinsHtml += svgPin(p, pos.x, 46, pos.w, 34); });
+      midRow.forEach((p, i) => { const pos = slotX(10 - i, 11, 114, 676, [4, 7]); pinsHtml += svgPin(p, pos.x, 86, pos.w, 34); });
+      botMid.forEach((p, i) => { const pos = slotX(11 - i, 12, 114, 676, [3, 6, 9]); pinsHtml += svgPin(p, pos.x, 144, pos.w, 54); });
+      return `<svg viewBox="0 0 860 245" style="width:100%;height:auto;display:block;">
+        <rect x="24" y="28" width="736" height="188" rx="24" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="2.5" />
+        <rect x="12" y="114" width="14" height="16" rx="3" fill="var(--border-strong)" />
+        <rect x="686" y="20" width="22" height="10" rx="3" fill="var(--border-strong)" />
+        <rect x="760" y="46" width="84" height="152" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="2" />
+        <text x="802" y="118" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text-2)">LATCH</text>
+        <text x="802" y="135" text-anchor="middle" font-size="11" fill="var(--text-3)">RIGHT</text>
+        <text x="40" y="18" font-size="11" fill="var(--text-3)">ROUNDED END + RIB (LEFT)</text>
+        <text x="697" y="14" text-anchor="middle" font-size="11" fill="var(--text-3)">KEY BUMP</text>
+        <text x="392" y="236" text-anchor="middle" font-size="11" fill="var(--text-3)">ALL ROWS NUMBER RIGHT TO LEFT — TAP ANY POPULATED PIN</text>
+        ${pinsHtml}
+      </svg>`;
+    }
+
+    function renderSeg(el, options, current, onPick) {
+      el.innerHTML = options.map(o => `<button type="button" class="${o.value===current?'active':''}" data-val="${o.value}">${o.label}</button>`).join("");
+      el.querySelectorAll("button").forEach(b => b.onclick = () => onPick(b.dataset.val));
+    }
+
+    function render() {
+      const checkedCount = PINS.filter(p => p.color && state.checked[p.pin]).length;
+      const remaining = POPULATED - checkedCount;
+
+      document.getElementById("metrics").innerHTML = [
+        { lbl: "Checked", val: `${checkedCount} / ${POPULATED}` },
+        { lbl: "Remaining", val: remaining },
+        { lbl: "Empty Cavities", val: 14 },
+        { lbl: "Total Pins", val: 38 }
+      ].map(m => `<div class="metric"><div class="metric-val">${m.val}</div><div class="metric-lbl">${m.lbl}</div></div>`).join("");
+
+      renderSeg(document.getElementById("orient-seg"), [
+        { value: "vertical", label: "Vertical (iPhone)" },
+        { value: "horizontal", label: "Horizontal (Laptop)" }
+      ], state.orientation, v => { state.orientation = v; render(); });
+
+      const svgBox = document.getElementById("connector-svg");
+      svgBox.innerHTML = renderSvg();
+      svgBox.querySelectorAll("g[data-pin]").forEach(g => {
+        g.onclick = () => togglePin(Number(g.dataset.pin));
+      });
+
+      const ap = PINS.find(p => p.pin === state.selectedPin) || PINS[0];
+      const ws = ap.color ? WIRE_STYLES[ap.color] : null;
+      const isChecked = !!state.checked[ap.pin];
+      document.getElementById("detail-bar").innerHTML = `
+        <div class="detail-left">
+          <div class="swatch" style="background:${swatchBg(ap.color)};color:${ws?ws.ink:'var(--text-3)'};">${ap.pin}</div>
+          <div>
+            <div style="font-weight:600;">Pin ${ap.pin} — ${ap.color || "Empty"}${ap.circuit ? ` (Ckt ${ap.circuit})` : ""}</div>
+            <div class="pin-sub">${ap.signal} · ${ap.note}</div>
+          </div>
+        </div>
+        ${ap.color ? `<button type="button" class="btn ${isChecked?'':'btn-primary'}" id="detail-toggle">${isChecked?'Checked — Tap to Undo':'Mark Pin Checked'}</button>` : ""}
+      `;
+      const dt = document.getElementById("detail-toggle");
+      if (dt) dt.onclick = () => togglePin(ap.pin);
+
+      renderSeg(document.getElementById("filter-seg"), [
+        { value: "populated", label: `Populated (${POPULATED})` },
+        { value: "remaining", label: `Left (${remaining})` },
+        { value: "checked", label: `Done (${checkedCount})` },
+        { value: "all", label: "All 38" }
+      ], state.filter, v => { state.filter = v; render(); });
+
+      renderSeg(document.getElementById("row-seg"), [
+        { value: "all", label: "All Rows" },
+        { value: "top", label: "1–13" },
+        { value: "mid", label: "14–24" },
+        { value: "bot", label: "25–38" }
+      ], state.rowFilter, v => { state.rowFilter = v; render(); });
+
+      const q = state.query.trim().toLowerCase();
+      const list = PINS.filter(p => {
+        if (state.rowFilter !== "all" && p.row !== state.rowFilter) return false;
+        if (state.filter === "populated" && !p.color) return false;
+        if (state.filter === "remaining" && (!p.color || state.checked[p.pin])) return false;
+        if (state.filter === "checked" && !state.checked[p.pin]) return false;
+        if (!q) return true;
+        return `${p.pin} ${p.color||"empty"} ${p.circuit||""} ${p.signal} ${p.note}`.toLowerCase().includes(q);
+      });
+
+      const listEl = document.getElementById("pin-list");
+      listEl.innerHTML = list.map(p => {
+        const c = !!state.checked[p.pin];
+        const w = p.color ? WIRE_STYLES[p.color] : null;
+        return `<div class="pin-row ${c?'checked':''} ${p.pin===state.selectedPin?'selected':''} ${!p.color?'empty':''}" data-pin="${p.pin}">
+          <div class="checkbox">${c?'✓':''}</div>
+          <div class="swatch" style="width:42px;height:36px;background:${swatchBg(p.color)};color:${w?w.ink:'var(--text-3)'};">${p.pin}</div>
+          <div style="flex:1;min-width:0;">
+            <div><span class="pin-title">${p.color || "EMPTY"}</span> ${p.circuit ? `<span class="pin-note">Ckt ${p.circuit}</span>` : ""}</div>
+            <div class="pin-sub">${p.signal}</div>
+            <div class="pin-note">${p.note}</div>
+          </div>
+        </div>`;
+      }).join("");
+      listEl.querySelectorAll(".pin-row").forEach(r => {
+        r.onclick = () => togglePin(Number(r.dataset.pin));
+      });
+    }
+
+    document.getElementById("search-input").addEventListener("input", e => {
+      state.query = e.target.value;
+      render();
+    });
+    document.getElementById("reset-btn").onclick = () => {
+      state.checked = {};
+      saveChecked();
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
