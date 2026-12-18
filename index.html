@@ -612,8 +612,8 @@
       { pin: 11, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 12, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 13, row: "top", color: "BLK", circuit: "1050", signal: "Ground", note: "G102 (lower right engine compt)", large: true },
-      { pin: 14, row: "mid", color: "TAN", circuit: "2501", signal: "Hi Spd GMLAN Ser Data Bus (-)", note: "Continues to diagram page 2" },
-      { pin: 15, row: "mid", color: "TAN", circuit: "2501", signal: "Hi Spd GMLAN Ser Data Bus (-)", note: "Computer Data Lines System" },
+      { pin: 14, row: "mid", color: "TAN", circuit: "2501", signal: "Hi Spd GMLAN Ser Data Bus (-)", note: "Continues to diagram page 2 · Swapped to ORG (20 AWG twisted pair with Pin 26 BLK, 0.64 mm signal terminal & seal)" },
+      { pin: 15, row: "mid", color: "TAN", circuit: "2501", signal: "Hi Spd GMLAN Ser Data Bus (-)", note: "Computer Data Lines System · Swapped to ORG (20 AWG twisted pair with Pin 27 BLK, 0.64 mm signal terminal & seal)" },
       { pin: 16, row: "mid", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 17, row: "mid", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 18, row: "mid", color: "DK GRN", circuit: "872", signal: "RF Wheel Spd Sens Sig", note: "Right Front wheel speed sensor (pin 1)" },
@@ -624,8 +624,8 @@
       { pin: 23, row: "mid", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 24, row: "mid", color: "LT BLU", circuit: "6106", signal: "Hi Spd GMLAN Serial Data (-)", note: "Computer Data Lines System · Substituted WHT wire for factory LT BLU (using white to represent light blue since all blue wires on hand are the same shade)" },
       { pin: 25, row: "bot", color: "RED/BLK", circuit: "1042", signal: "Battery Positive Voltage", note: "25A ABS Valve Fuse (X1 pin 2)", large: true },
-      { pin: 26, row: "bot", color: "TAN/BLK", circuit: "2500", signal: "Hi Spd GMLAN Ser Data Bus (+)", note: "Continues to diagram page 2" },
-      { pin: 27, row: "bot", color: "TAN/BLK", circuit: "2500", signal: "Hi Spd GMLAN Ser Data Bus (+)", note: "Computer Data Lines System" },
+      { pin: 26, row: "bot", color: "TAN/BLK", circuit: "2500", signal: "Hi Spd GMLAN Ser Data Bus (+)", note: "Continues to diagram page 2 · Swapped to BLK (20 AWG twisted pair with Pin 14 ORG, 0.64 mm signal terminal & seal)" },
+      { pin: 27, row: "bot", color: "TAN/BLK", circuit: "2500", signal: "Hi Spd GMLAN Ser Data Bus (+)", note: "Computer Data Lines System · Terminal repaired; swapped to BLK (20 AWG twisted pair with Pin 15 ORG, 0.64 mm signal terminal & seal)" },
       { pin: 28, row: "bot", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 29, row: "bot", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 30, row: "bot", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
@@ -738,6 +738,19 @@
       }
     } catch (e) {}
 
+    const DEFAULT_CHECKED = {};
+    PINS.forEach(p => { if (p.color !== null) DEFAULT_CHECKED[p.pin] = true; });
+
+    // One-time migration: mark all 22 populated pins complete on Blake's browser
+    try {
+      const MIG_ALL_CONNECTED = "ebcm_mark_all_connected_v1";
+      if (!localStorage.getItem(MIG_ALL_CONNECTED)) {
+        const mergedChecked = { ...DEFAULT_CHECKED, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedChecked));
+        localStorage.setItem(MIG_ALL_CONNECTED, "1");
+      }
+    } catch (e) {}
+
     let state = {
       orientation: initialOrientation(),
       showGroups: loadGroupsPref(),
@@ -745,7 +758,7 @@
       rowFilter: "all",
       query: "",
       selectedPin: 1,
-      checked: JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"),
+      checked: { ...DEFAULT_CHECKED, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") },
       issues: { ...DEFAULT_ISSUES, ...JSON.parse(localStorage.getItem(ISSUES_KEY) || "{}") },
       colors: { ...DEFAULT_COLOR_OVERRIDES, ...JSON.parse(localStorage.getItem(COLORS_KEY) || "{}") },
       colorPickerOpen: false,
