@@ -585,6 +585,8 @@
     const WIRE_STYLES = {
       "RED/BLK": { base: "#C62828", stripe: "#1A1A1A", ink: "#FFFFFF" },
       "ORG": { base: "#EF6C00", ink: "#FFFFFF" },
+      "ORG/BLK": { base: "#EF6C00", stripe: "#1A1A1A", ink: "#FFFFFF" },
+      "PNK/BLK": { base: "#EC407A", stripe: "#1A1A1A", ink: "#FFFFFF" },
       "PPL": { base: "#7B1FA2", ink: "#FFFFFF" },
       "TAN": { base: "#D2B48C", ink: "#1A1A1A" },
       "TAN/WHT": { base: "#D2B48C", stripe: "#FFFFFF", ink: "#1A1A1A" },
@@ -612,8 +614,8 @@
       { pin: 11, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 12, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 13, row: "top", color: "BLK", circuit: "1050", signal: "Ground", note: "G102 (lower right engine compt)", large: true },
-      { pin: 14, row: "mid", color: "TAN", circuit: "2501", signal: "Hi Spd GMLAN Ser Data Bus (-)", note: "Continues to diagram page 2 · Swapped to ORG (20 AWG twisted pair with Pin 26 BLK, 0.64 mm signal terminal & seal)" },
-      { pin: 15, row: "mid", color: "TAN", circuit: "2501", signal: "Hi Spd GMLAN Ser Data Bus (-)", note: "Computer Data Lines System · Swapped to ORG (20 AWG twisted pair with Pin 27 BLK, 0.64 mm signal terminal & seal)" },
+      { pin: 14, row: "mid", color: "TAN", circuit: "2501", signal: "Hi Spd GMLAN Ser Data Bus (-)", note: "Continues to diagram page 2 · Swapped to ORG/BLK (orange-black GMLAN twisted pair with Pin 26 ORG/BLK, 0.64 mm signal terminal & seal)" },
+      { pin: 15, row: "mid", color: "TAN", circuit: "2501", signal: "Hi Spd GMLAN Ser Data Bus (-)", note: "Computer Data Lines System · Swapped to PNK/BLK (pink-black GMLAN twisted pair with Pin 27 PNK/BLK, 0.64 mm signal terminal & seal)" },
       { pin: 16, row: "mid", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 17, row: "mid", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 18, row: "mid", color: "DK GRN", circuit: "872", signal: "RF Wheel Spd Sens Sig", note: "Right Front wheel speed sensor (pin 1)" },
@@ -624,8 +626,8 @@
       { pin: 23, row: "mid", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 24, row: "mid", color: "LT BLU", circuit: "6106", signal: "Hi Spd GMLAN Serial Data (-)", note: "Computer Data Lines System · Substituted WHT wire for factory LT BLU (using white to represent light blue since all blue wires on hand are the same shade)" },
       { pin: 25, row: "bot", color: "RED/BLK", circuit: "1042", signal: "Battery Positive Voltage", note: "25A ABS Valve Fuse (X1 pin 2)", large: true },
-      { pin: 26, row: "bot", color: "TAN/BLK", circuit: "2500", signal: "Hi Spd GMLAN Ser Data Bus (+)", note: "Continues to diagram page 2 · Swapped to BLK (20 AWG twisted pair with Pin 14 ORG, 0.64 mm signal terminal & seal)" },
-      { pin: 27, row: "bot", color: "TAN/BLK", circuit: "2500", signal: "Hi Spd GMLAN Ser Data Bus (+)", note: "Computer Data Lines System · Terminal repaired; swapped to BLK (20 AWG twisted pair with Pin 15 ORG, 0.64 mm signal terminal & seal)" },
+      { pin: 26, row: "bot", color: "TAN/BLK", circuit: "2500", signal: "Hi Spd GMLAN Ser Data Bus (+)", note: "Continues to diagram page 2 · Swapped to ORG/BLK (orange-black GMLAN twisted pair with Pin 14 ORG/BLK, 0.64 mm signal terminal & seal)" },
+      { pin: 27, row: "bot", color: "TAN/BLK", circuit: "2500", signal: "Hi Spd GMLAN Ser Data Bus (+)", note: "Computer Data Lines System · Terminal repaired; swapped to PNK/BLK (pink-black GMLAN twisted pair with Pin 15 PNK/BLK, 0.64 mm signal terminal & seal)" },
       { pin: 28, row: "bot", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 29, row: "bot", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 30, row: "bot", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
@@ -664,6 +666,7 @@
       { label: "GRN/WHT", base: "#2E7D32", stripe: "#FFFFFF", ink: "#FFFFFF" },
       { label: "YEL/BLK", base: "#FDD835", stripe: "#1A1A1A", ink: "#1A1A1A" },
       { label: "ORG/BLK", base: "#EF6C00", stripe: "#1A1A1A", ink: "#FFFFFF" },
+      { label: "PNK/BLK", base: "#EC407A", stripe: "#1A1A1A", ink: "#FFFFFF" },
       { label: "PPL/WHT", base: "#7B1FA2", stripe: "#FFFFFF", ink: "#FFFFFF" }
     ];
 
@@ -671,11 +674,12 @@
     const ISSUES_KEY = "camaro_ebcm_38pin_issues_v1";
     const COLORS_KEY = "camaro_ebcm_38pin_colors_v1";
     const DEFAULT_COLOR_OVERRIDES = {
-      14: { label: "ORG", base: "#EF6C00", stripe: null, ink: "#FFFFFF" },
-      15: { label: "ORG", base: "#EF6C00", stripe: null, ink: "#FFFFFF" },
+      // GMLAN pairs: 14 + 26 = swapped orange-black pair; 15 + 27 = remaining pink-black pair
+      14: { label: "ORG/BLK", base: "#EF6C00", stripe: "#1A1A1A", ink: "#FFFFFF" },
+      15: { label: "PNK/BLK", base: "#EC407A", stripe: "#1A1A1A", ink: "#FFFFFF" },
       24: { label: "WHT", base: "#F5F5F5", stripe: null, ink: "#1A1A1A" },
-      26: { label: "BLK", base: "#212121", stripe: null, ink: "#FFFFFF" },
-      27: { label: "BLK", base: "#212121", stripe: null, ink: "#FFFFFF" }
+      26: { label: "ORG/BLK", base: "#EF6C00", stripe: "#1A1A1A", ink: "#FFFFFF" },
+      27: { label: "PNK/BLK", base: "#EC407A", stripe: "#1A1A1A", ink: "#FFFFFF" }
     };
     const DEFAULT_ISSUES = {};
     const ISSUE_STATUSES = ["Damaged seal", "Damaged terminal", "Other issue"];
@@ -685,7 +689,7 @@
     const GROUPS_KEY = "camaro_ebcm_38pin_groups_v1";
     const WIRE_GROUPS = [
       { id: "G1", name: "Back", full: "Back of harness", pins: [5, 21, 34], color: "#0f766e" },
-      { id: "G2", name: "GMLAN / Area 2", full: "GMLAN Bus & Area 2 (14, 15, 26, 27, 32)", pins: [14, 15, 26, 27, 32], color: "#6d28d9" },
+      { id: "G2", name: "GMLAN / Area 2", full: "GMLAN Bus & Area 2 (14, 15, 26, 27, 32) · 14/26 ORG/BLK pair, 15/27 PNK/BLK pair", pins: [14, 15, 26, 27, 32], color: "#6d28d9" },
       { id: "G3", name: "Area 3 / Rear WSS", full: "Area 3 & Rear WSS (19, 20, 24, 31, 33, 35, 36)", pins: [19, 20, 24, 31, 33, 35, 36], color: "#be185d" },
       { id: "G4", name: "Grounds", full: "Grounds + Pin 37 (13, 37, 38)", pins: [13, 37, 38], color: "#b45309" }
     ];
@@ -754,6 +758,25 @@
         [14, 15, 26, 27].forEach(n => { delete savedColors[n]; });
         localStorage.setItem(COLORS_KEY, JSON.stringify(savedColors));
         localStorage.setItem(MIG_FIX_GREEN_GMLAN, "1");
+      }
+    } catch (e) {}
+
+    // One-time migration: Blake's physical GMLAN pairs are 14 + 26 = ORG/BLK and 15 + 27 = PNK/BLK.
+    // Force-clear any saved replacement-color overrides on pins 14, 15, 26, 27 so those defaults apply
+    // on reload regardless of earlier browser storage. Pin 24 WHT and other overrides are untouched.
+    // Only clears the checked state if the earlier green-state fix has not already run.
+    try {
+      const MIG_GMLAN_PAIRS = "ebcm_fix_gmlan_pairs_v3";
+      if (!localStorage.getItem(MIG_GMLAN_PAIRS)) {
+        if (!localStorage.getItem("ebcm_fix_green_gmlan_v1")) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({}));
+        }
+        const savedColors = JSON.parse(localStorage.getItem(COLORS_KEY) || "{}");
+        if (savedColors && typeof savedColors === "object") {
+          [14, 15, 26, 27].forEach(n => { delete savedColors[n]; });
+          localStorage.setItem(COLORS_KEY, JSON.stringify(savedColors));
+        }
+        localStorage.setItem(MIG_GMLAN_PAIRS, "1");
       }
     } catch (e) {}
 
