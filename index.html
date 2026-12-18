@@ -504,7 +504,7 @@
       <strong>Wire-side orientation (looking into the back of the connector):</strong> In <strong>Vertical (iPhone)</strong> view with the latch at the top, Pin 1 is top-right (1–13 down the right column), 14–24 run down the middle column, and Pin 25 is top-left (25–38 down the left column). In <strong>Horizontal (Laptop)</strong> view with the latch on the left, all rows number left-to-right (1–13 along the top, 14–24 middle, 25–38 bottom).
     </div>
     <div class="callout warn">
-      <strong>Repeated wire colors:</strong> Double-check pin numbers for TAN (6, 14, 15, 33), LT BLU (21, 24, 35), RED/BLK (1, 25), BLK (13, 38), TAN/BLK (26, 27), and DK GRN (18, 32).
+      <strong>Repeated wire colors:</strong> Double-check pin numbers for TAN (6, 14, 15, 33), LT BLU (21, 24, 35), RED/BLK (1, 25), BLK (13, 38), TAN/BLK (26, 27), and DK GRN (18, 32), and BRN (19, 36).
     </div>
   </main>
 
@@ -571,11 +571,11 @@
       { pin: 29, row: "bot", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 30, row: "bot", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 31, row: "bot", color: "WHT", circuit: "883", signal: "Low Reference", note: "Right Rear wheel speed sensor (pin 2)" },
-      { pin: 32, row: "bot", color: "DK GRN", circuit: "2087", signal: "12-Volt Reference", note: "Via X104 pin 12 to accel & steering angle sensors · White wire color unverified as original factory wire" },
+      { pin: 32, row: "bot", color: "DK GRN", circuit: "812", signal: "12-Volt Reference", note: "12-volt reference for wheel speed sensors" },
       { pin: 33, row: "bot", color: "TAN", circuit: "884", signal: "LR Wheel Spd Sens Sig", note: "Left Rear wheel speed sensor (pin 1)" },
       { pin: 34, row: "bot", color: "YEL", circuit: "873", signal: "Low Reference", note: "Left Front wheel speed sensor (pin 2)" },
       { pin: 35, row: "bot", color: "LT BLU", circuit: "5986", signal: "Serial Data Comm Enable", note: "Computer Data Lines System" },
-      { pin: 36, row: "bot", color: null, circuit: null, signal: "Empty / Unused", note: "Unused on 6.2L SS / SS 1LE (3.6L LFX electric brake booster vacuum pump relay only, Ckt 7448)" },
+      { pin: 36, row: "bot", color: "BRN", circuit: "7448", signal: "Brown Wire (Physical Harness)", note: "Set to BRN per physical harness photo (factory SS 1LE schematic lists empty / 3.6L V6 booster pump relay Ckt 7448)" },
       { pin: 37, row: "bot", color: "DK BLU", circuit: "6105", signal: "Hi Spd GMLAN Ser Data (+)", note: "Computer Data Lines System" },
       { pin: 38, row: "bot", color: "BLK", circuit: "1050", signal: "Ground", note: "G102 (lower right engine compt)", large: true }
     ];
@@ -616,12 +616,7 @@
       15: { label: "PNK", base: "#EC407A", stripe: null, ink: "#FFFFFF" },
       24: { label: "WHT", base: "#F5F5F5", stripe: null, ink: "#1A1A1A" },
       26: { label: "BLK", base: "#212121", stripe: null, ink: "#FFFFFF" },
-      27: { label: "BLK", base: "#212121", stripe: null, ink: "#FFFFFF" },
-      32: { label: "WHT", base: "#F5F5F5", stripe: null, ink: "#1A1A1A" },
-      33: { label: "GRN", base: "#2E7D32", stripe: null, ink: "#FFFFFF" },
-      35: { label: "YEL", base: "#FDD835", stripe: null, ink: "#1A1A1A" },
-      37: { label: "BLK", base: "#212121", stripe: null, ink: "#FFFFFF" },
-      38: { label: "BLU", base: "#1976D2", stripe: null, ink: "#FFFFFF" }
+      27: { label: "BLK", base: "#212121", stripe: null, ink: "#FFFFFF" }
     };
     const DEFAULT_ISSUES = {
       27: { status: "Damaged terminal", note: "Broken connector — needs to be fixed before finishing the job" }
