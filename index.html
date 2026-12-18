@@ -606,7 +606,7 @@
       { pin: 5, row: "top", color: "PPL", circuit: "333", signal: "Brake Fluid Level Sens Sig", note: "Master cylinder reservoir switch" },
       { pin: 6, row: "top", color: "TAN", circuit: "833", signal: "Low Reference", note: "Right Front wheel speed sensor (pin 2)" },
       { pin: 7, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
-      { pin: 8, row: "top", color: "TAN/WHT", circuit: "1384", signal: "Ctrl Sw Sig", note: "Via X103 pin C" },
+      { pin: 8, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "Not populated on physical SS 1LE harness (factory Ckt 1384 TAN/WHT)" },
       { pin: 9, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 10, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 11, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
@@ -951,7 +951,7 @@
         const colY = (i, count, startY, endY) => startY + (i * (endY - startY)) / (count - 1);
         botMid.forEach((p, i) => { pinsHtml += svgPinCircle(p, 84, colY(i, 12, 168, 626), 17); });
         midRow.forEach((p, i) => { pinsHtml += svgPinCircle(p, 160, colY(i, 11, 174, 620), 17); });
-        topMid.forEach((p, i) => { pinsHtml += svgPinCircle(p, 236, colY(i, 11, 174, 620), 17); });
+        topMid.forEach((p, i) => { if (p.color === null) return; pinsHtml += svgPinCircle(p, 236, colY(i, 11, 174, 620), 17); });
 
         return `<svg viewBox="0 0 320 760" style="width:100%;max-width:360px;height:auto;display:block;margin:0 auto;">
           <rect x="64" y="14" width="192" height="60" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="2" />
@@ -978,7 +978,7 @@
         pinsHtml += svgPin(PINS[12], 166, 658, 92, 48);
         botMid.forEach((p, i) => { const pos = slotY(i, 12, 156, 648, [3, 6, 9]); pinsHtml += svgPin(p, 62, pos.y, 84, pos.h); });
         midRow.forEach((p, i) => { const pos = slotY(i, 11, 156, 648, [4, 7]); pinsHtml += svgPin(p, 164, pos.y, 44, pos.h); });
-        topMid.forEach((p, i) => { const pos = slotY(i, 11, 156, 648, [4, 7]); pinsHtml += svgPin(p, 214, pos.y, 44, pos.h); });
+        topMid.forEach((p, i) => { if (p.color === null) return; const pos = slotY(i, 11, 156, 648, [4, 7]); pinsHtml += svgPin(p, 214, pos.y, 44, pos.h); });
         return `<svg viewBox="0 0 320 760" style="width:100%;max-width:360px;height:auto;display:block;margin:0 auto;">
           <rect x="64" y="14" width="192" height="64" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="2" />
           <text x="160" y="42" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text-2)">LATCH (TOP) · WIRE SIDE</text>
@@ -1003,7 +1003,7 @@
       pinsHtml += svgPin(PINS[24], 118, 130, 56, 68);
       pinsHtml += svgPin(PINS[12], 762, 46, 56, 72);
       pinsHtml += svgPin(PINS[37], 762, 130, 56, 68);
-      topMid.forEach((p, i) => { const pos = slotX(i, 11, 184, 746, [4, 7]); pinsHtml += svgPin(p, pos.x, 46, pos.w, 34); });
+      topMid.forEach((p, i) => { if (p.color === null) return; const pos = slotX(i, 11, 184, 746, [4, 7]); pinsHtml += svgPin(p, pos.x, 46, pos.w, 34); });
       midRow.forEach((p, i) => { const pos = slotX(i, 11, 184, 746, [4, 7]); pinsHtml += svgPin(p, pos.x, 86, pos.w, 34); });
       botMid.forEach((p, i) => { const pos = slotX(i, 12, 184, 746, [3, 6, 9]); pinsHtml += svgPin(p, pos.x, 144, pos.w, 54); });
       return `<svg viewBox="0 0 860 245" style="width:100%;height:auto;display:block;">
