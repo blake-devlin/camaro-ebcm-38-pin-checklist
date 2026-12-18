@@ -620,7 +620,7 @@
       { pin: 17, row: "mid", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 18, row: "mid", color: "DK GRN", circuit: "872", signal: "RF Wheel Spd Sens Sig", note: "Right Front wheel speed sensor (pin 1)" },
       { pin: 19, row: "mid", color: "BRN", circuit: "882", signal: "RR Wheel Spd Sens Sig", note: "Right Rear wheel speed sensor (pin 1)" },
-      { pin: 20, row: "mid", color: null, circuit: null, signal: "Empty / Unused", note: "Not populated per Blake (factory Ckt 885 ORG, Left Rear wheel speed sensor low reference)" },
+      { pin: 20, row: "mid", color: "ORG", circuit: "885", signal: "Low Reference", note: "Left Rear wheel speed sensor (pin 2)" },
       { pin: 21, row: "mid", color: "LT BLU", circuit: "830", signal: "LF Wheel Spd Sens Sig", note: "Left Front wheel speed sensor (pin 1)" },
       { pin: 22, row: "mid", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 23, row: "mid", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
@@ -690,7 +690,7 @@
     const WIRE_GROUPS = [
       { id: "G1", name: "Back", full: "Back of harness", pins: [5, 21, 34], color: "#0f766e" },
       { id: "G2", name: "GMLAN / Area 2", full: "GMLAN Bus & Area 2 (14, 15, 26, 27, 32) · 14 PNK / 26 BLK pair, 15/27 PNK/BLK pair", pins: [14, 15, 26, 27, 32], color: "#6d28d9" },
-      { id: "G3", name: "Area 3 / Rear WSS", full: "Area 3 & Rear WSS (19, 24, 31, 33, 35, 36)", pins: [19, 24, 31, 33, 35, 36], color: "#be185d" },
+      { id: "G3", name: "Area 3 / Rear WSS", full: "Area 3 & Rear WSS (19, 20, 24, 31, 33, 35, 36)", pins: [19, 20, 24, 31, 33, 35, 36], color: "#be185d" },
       { id: "G4", name: "Grounds", full: "Grounds + Pin 37 (13, 37, 38)", pins: [13, 37, 38], color: "#b45309" }
     ];
     const PIN_GROUP = {};
