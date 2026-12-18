@@ -623,6 +623,9 @@
       37: { label: "BLK", base: "#212121", stripe: null, ink: "#FFFFFF" },
       38: { label: "BLU", base: "#1976D2", stripe: null, ink: "#FFFFFF" }
     };
+    const DEFAULT_ISSUES = {
+      27: { status: "Damaged terminal", note: "Broken connector — needs to be fixed before finishing the job" }
+    };
     const ISSUE_STATUSES = ["Damaged seal", "Damaged terminal", "Other issue"];
     const POPULATED = PINS.filter(p => p.color !== null).length;
 
@@ -633,7 +636,7 @@
       query: "",
       selectedPin: 1,
       checked: JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"),
-      issues: JSON.parse(localStorage.getItem(ISSUES_KEY) || "{}"),
+      issues: { ...DEFAULT_ISSUES, ...JSON.parse(localStorage.getItem(ISSUES_KEY) || "{}") },
       colors: { ...DEFAULT_COLOR_OVERRIDES, ...JSON.parse(localStorage.getItem(COLORS_KEY) || "{}") },
       colorPickerOpen: false,
       modalPin: null,
@@ -737,7 +740,11 @@
     }
 
     function clearIssue(pin) {
-      delete state.issues[pin];
+      if (DEFAULT_ISSUES[pin]) {
+        state.issues[pin] = null;
+      } else {
+        delete state.issues[pin];
+      }
       saveIssues();
       render();
     }
