@@ -700,8 +700,31 @@
       try { localStorage.setItem(GROUPS_KEY, state.showGroups ? "1" : "0"); } catch (e) {}
     }
 
+    // Default view is Back View. One-time migration so existing sessions land on Back View once,
+    // then the view Blake picks is remembered.
+    const ORIENT_KEY = "camaro_ebcm_38pin_orientation_v1";
+    const DEFAULT_BACK_MIGRATION_KEY = "ebcm_default_back_v1";
+    const DEFAULT_ORIENTATION = "back";
+    const VALID_ORIENTATIONS = ["vertical", "horizontal", "back"];
+    function initialOrientation() {
+      try {
+        if (!localStorage.getItem(DEFAULT_BACK_MIGRATION_KEY)) {
+          localStorage.setItem(ORIENT_KEY, DEFAULT_ORIENTATION);
+          localStorage.setItem(DEFAULT_BACK_MIGRATION_KEY, "1");
+          return DEFAULT_ORIENTATION;
+        }
+        const saved = localStorage.getItem(ORIENT_KEY);
+        return VALID_ORIENTATIONS.includes(saved) ? saved : DEFAULT_ORIENTATION;
+      } catch (e) {
+        return DEFAULT_ORIENTATION;
+      }
+    }
+    function saveOrientation() {
+      try { localStorage.setItem(ORIENT_KEY, state.orientation); } catch (e) {}
+    }
+
     let state = {
-      orientation: "vertical",
+      orientation: initialOrientation(),
       showGroups: loadGroupsPref(),
       filter: "populated",
       rowFilter: "all",
@@ -1029,7 +1052,7 @@
         { value: "vertical", label: "Portrait" },
         { value: "horizontal", label: "Horizontal" },
         { value: "back", label: "Back View" }
-      ], state.orientation, v => { state.orientation = v; render(); });
+      ], state.orientation, v => { state.orientation = v; saveOrientation(); render(); });
 
       const svgBox = document.getElementById("connector-svg");
       const warnBanner = flaggedCount > 0
