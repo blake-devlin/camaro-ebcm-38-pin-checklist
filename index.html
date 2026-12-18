@@ -738,16 +738,22 @@
       }
     } catch (e) {}
 
+    // Nothing is checked by default: green is only shown once Blake checks a pin off as completed/verified.
     const DEFAULT_CHECKED = {};
-    PINS.forEach(p => { if (p.color !== null) DEFAULT_CHECKED[p.pin] = true; });
 
-    // One-time migration: mark all 22 populated pins complete on Blake's browser
+    // One-time migration (replaces the ebcm_mark_all_connected_v1 mass-check):
+    //  1) clear the erroneous mass-checked state so every populated pin starts unchecked (not green);
+    //  2) drop any saved replacement-color overrides for the GMLAN pins 14, 15, 26, 27 so the
+    //     defaults apply: 14 & 15 solid ORG (GMLAN -), 26 & 27 solid BLK (GMLAN +).
+    // Other saved colors (e.g. Pin 24 WHT), issue flags, notes, and view preferences are untouched.
     try {
-      const MIG_ALL_CONNECTED = "ebcm_mark_all_connected_v1";
-      if (!localStorage.getItem(MIG_ALL_CONNECTED)) {
-        const mergedChecked = { ...DEFAULT_CHECKED, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedChecked));
-        localStorage.setItem(MIG_ALL_CONNECTED, "1");
+      const MIG_FIX_GREEN_GMLAN = "ebcm_fix_green_gmlan_v1";
+      if (!localStorage.getItem(MIG_FIX_GREEN_GMLAN)) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({}));
+        const savedColors = JSON.parse(localStorage.getItem(COLORS_KEY) || "{}");
+        [14, 15, 26, 27].forEach(n => { delete savedColors[n]; });
+        localStorage.setItem(COLORS_KEY, JSON.stringify(savedColors));
+        localStorage.setItem(MIG_FIX_GREEN_GMLAN, "1");
       }
     } catch (e) {}
 
