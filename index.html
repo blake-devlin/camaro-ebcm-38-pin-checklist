@@ -687,7 +687,9 @@
       { id: "G1", name: "Back", full: "Back of harness", pins: [5, 21, 34], color: "#0f766e" },
       { id: "G2", name: "Area 2", full: "Area 2", pins: [14, 26, 32], color: "#6d28d9" },
       { id: "G3", name: "Area 3", full: "Area 3", pins: [20, 24, 31, 33, 35], color: "#be185d" },
-      { id: "G4", name: "Mixed", full: "Mixed / ungrouped", pins: [19, 36], color: "#475569" }
+      { id: "G4", name: "Mixed", full: "Mixed / ungrouped", pins: [19, 36], color: "#475569" },
+      { id: "G5", name: "GMLAN 2", full: "GMLAN Pair 2 (15 ORG / 27 BLK)", pins: [15, 27], color: "#0369a1" },
+      { id: "G6", name: "Grounds", full: "Grounds + Pin 37 (13, 37, 38)", pins: [13, 37, 38], color: "#b45309" }
     ];
     const PIN_GROUP = {};
     WIRE_GROUPS.forEach(g => g.pins.forEach(n => { PIN_GROUP[n] = g; }));
