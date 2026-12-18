@@ -462,6 +462,59 @@
       background: var(--bg);
       cursor: pointer;
     }
+    /* Observed wire-group markers (toggleable, display-only) */
+    .groups-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-2);
+      background: var(--bg-subtle);
+    }
+    .groups-btn[aria-pressed="true"] {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--bg-card);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+    }
+    .groups-btn .gb-dots { display: inline-flex; gap: 2px; }
+    .groups-btn .gb-dots i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .groups-btn[aria-pressed="false"] .gb-dots { opacity: 0.45; }
+    .map-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .group-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 12px;
+      margin: -2px 0 10px;
+      font-size: 0.76rem;
+      color: var(--text-2);
+    }
+    .group-legend[hidden] { display: none; }
+    .group-legend .gl-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .grp-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1;
+      padding: 3px 6px;
+      border-radius: 999px;
+      color: #fff;
+    }
+    .group-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-2);
+      margin-top: 3px;
+    }
     .custom-color-row input[type="text"] {
       flex: 1 1 130px;
       padding: 9px 10px;
@@ -483,8 +536,14 @@
 
     <div class="row-between">
       <h2 style="margin:0;">Connector Map</h2>
-      <div class="seg" id="orient-seg"></div>
+      <div class="map-controls">
+        <button type="button" class="btn groups-btn" id="groups-toggle" aria-pressed="true" title="Show or hide observed wire group markers">
+          <span class="gb-dots" aria-hidden="true"><i style="background:#0f766e"></i><i style="background:#6d28d9"></i><i style="background:#be185d"></i><i style="background:#475569"></i></span>Groups
+        </button>
+        <div class="seg" id="orient-seg"></div>
+      </div>
     </div>
+    <div class="group-legend" id="group-legend" aria-live="polite"></div>
     <div class="card" id="connector-svg"></div>
     <div class="detail-bar" id="detail-bar"></div>
 
@@ -624,8 +683,26 @@
     const ISSUE_STATUSES = ["Damaged seal", "Damaged terminal", "Other issue"];
     const POPULATED = PINS.filter(p => p.color !== null).length;
 
+    // Blake's observed physical wire groupings (display-only; does not affect pin colors)
+    const GROUPS_KEY = "camaro_ebcm_38pin_groups_v1";
+    const WIRE_GROUPS = [
+      { id: "G1", name: "Back", full: "Back of harness", pins: [5, 21, 34], color: "#0f766e" },
+      { id: "G2", name: "Area 2", full: "Area 2", pins: [14, 26, 32], color: "#6d28d9" },
+      { id: "G3", name: "Area 3", full: "Area 3", pins: [20, 24, 31, 33, 35], color: "#be185d" },
+      { id: "G4", name: "Mixed", full: "Mixed / ungrouped", pins: [19, 36], color: "#475569" }
+    ];
+    const PIN_GROUP = {};
+    WIRE_GROUPS.forEach(g => g.pins.forEach(n => { PIN_GROUP[n] = g; }));
+    function loadGroupsPref() {
+      try { return localStorage.getItem(GROUPS_KEY) !== "0"; } catch (e) { return true; }
+    }
+    function saveGroupsPref() {
+      try { localStorage.setItem(GROUPS_KEY, state.showGroups ? "1" : "0"); } catch (e) {}
+    }
+
     let state = {
       orientation: "vertical",
+      showGroups: loadGroupsPref(),
       filter: "populated",
       rowFilter: "all",
       query: "",
@@ -787,6 +864,8 @@
       const unusedX = isUnused ? `<line x1="${x+5}" y1="${y+5}" x2="${x+w-5}" y2="${y+h-5}" stroke="var(--unused-x)" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.85" /><line x1="${x+w-5}" y1="${y+5}" x2="${x+5}" y2="${y+h-5}" stroke="var(--unused-x)" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.85" />` : "";
       const dot = isChecked ? `<circle cx="${x+w-7}" cy="${y+7}" r="6" fill="var(--success)" />` : "";
       const warnBadge = isFlagged ? `<circle cx="${x+8}" cy="${y+8}" r="7.5" fill="#f59e0b" stroke="#111827" stroke-width="1.2" /><text x="${x+8}" y="${y+11.5}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#111827">!</text>` : "";
+      const grp = state.showGroups ? PIN_GROUP[p.pin] : null;
+      const grpBadge = grp ? `<rect x="${x+2.5}" y="${y+h-12.5}" width="17" height="10" rx="5" fill="${grp.color}" stroke="var(--bg-card)" stroke-width="1" /><text x="${x+11}" y="${y+h-5}" text-anchor="middle" font-size="7.2" font-weight="800" fill="#ffffff">${grp.id}</text>` : "";
       const numStyle = isUnused ? `style="paint-order:stroke;stroke:var(--bg-subtle);stroke-width:3px;stroke-linejoin:round;"` : "";
       return `<g data-pin="${p.pin}" style="cursor:${isUnused?'default':'pointer'};">
         <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="${sw}" ${isUnused?'stroke-dasharray="3 2"':''} />
@@ -795,6 +874,7 @@
         <text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" font-size="${p.large?14:12}" font-weight="700" fill="${isChecked?'var(--text)':ink}" ${numStyle}>${p.pin}</text>
         ${dot}
         ${warnBadge}
+        ${grpBadge}
       </g>`;
     }
 
@@ -816,6 +896,9 @@
       const bx = r * 0.7;
       const dot = isChecked ? `<circle cx="${(cx+bx).toFixed(1)}" cy="${(cy-bx).toFixed(1)}" r="5.5" fill="var(--success)" />` : "";
       const warnBadge = isFlagged ? `<circle cx="${(cx-bx).toFixed(1)}" cy="${(cy-bx).toFixed(1)}" r="7" fill="#f59e0b" stroke="#111827" stroke-width="1.2" /><text x="${(cx-bx).toFixed(1)}" y="${(cy-bx+3.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="900" fill="#111827">!</text>` : "";
+      const grpC = state.showGroups ? PIN_GROUP[p.pin] : null;
+      const gcy = cy + r - 3.5;
+      const grpBadge = grpC ? `<rect x="${(cx-8.5).toFixed(1)}" y="${(gcy-5).toFixed(1)}" width="17" height="10" rx="5" fill="${grpC.color}" stroke="var(--bg-card)" stroke-width="1" /><text x="${cx}" y="${(gcy+2.5).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" fill="#ffffff">${grpC.id}</text>` : "";
       const numStyle = isUnused ? `style="paint-order:stroke;stroke:var(--bg-subtle);stroke-width:3px;stroke-linejoin:round;"` : "";
       return `<g data-pin="${p.pin}" style="cursor:${isUnused?'default':'pointer'};">
         <circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="${sw}" ${isUnused?'stroke-dasharray="3 2"':''} />
@@ -824,6 +907,7 @@
         <text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="${p.large?14:11.5}" font-weight="700" fill="${isChecked?'var(--text)':ink}" ${numStyle}>${p.pin}</text>
         ${dot}
         ${warnBadge}
+        ${grpBadge}
       </g>`;
     }
 
@@ -930,6 +1014,17 @@
         { lbl: "Empty Cavities", val: PINS.length - POPULATED }
       ].map(m => `<div class="metric ${m.warn ? 'has-warn' : ''}"><div class="metric-val">${m.val}</div><div class="metric-lbl">${m.lbl}</div></div>`).join("");
 
+      const gBtn = document.getElementById("groups-toggle");
+      gBtn.setAttribute("aria-pressed", state.showGroups ? "true" : "false");
+      gBtn.onclick = () => { state.showGroups = !state.showGroups; saveGroupsPref(); render(); };
+      const legendEl = document.getElementById("group-legend");
+      legendEl.hidden = !state.showGroups;
+      legendEl.innerHTML = state.showGroups
+        ? `<span style="font-weight:600;">Observed groups:</span>` + WIRE_GROUPS.map(g =>
+            `<span class="gl-item" title="${escHtml(g.full)}"><span class="grp-pill" style="background:${g.color};">${g.id}</span>${escHtml(g.name)} (${g.pins.join(",")})</span>`
+          ).join("")
+        : "";
+
       renderSeg(document.getElementById("orient-seg"), [
         { value: "vertical", label: "Portrait" },
         { value: "horizontal", label: "Horizontal" },
@@ -996,6 +1091,7 @@
           <div>
             <div style="font-weight:600;">${detailColorHeading}</div>
             <div class="pin-sub">${ap.signal} · ${ap.note}</div>
+            ${(state.showGroups && PIN_GROUP[ap.pin]) ? `<div class="group-tag"><span class="grp-pill" style="background:${PIN_GROUP[ap.pin].color};">${PIN_GROUP[ap.pin].id}</span>Observed group · ${escHtml(PIN_GROUP[ap.pin].full)}</div>` : ""}
           </div>
         </div>
         <div class="detail-actions">
@@ -1086,6 +1182,7 @@
             <div class="pin-sub">${p.signal}</div>
             <div class="pin-note">${p.note}</div>
             ${issue ? `<div class="issue-tag">⚠ Needs fixing before install · ${escHtml(issue.status)}${issue.note ? ` — ${escHtml(issue.note)}` : ""}</div>` : ""}
+            ${(state.showGroups && PIN_GROUP[p.pin]) ? `<div class="group-tag"><span class="grp-pill" style="background:${PIN_GROUP[p.pin].color};">${PIN_GROUP[p.pin].id}</span>${escHtml(PIN_GROUP[p.pin].full)}</div>` : ""}
           </div>
           ${!isUnused ? `<button type="button" class="flag-btn ${issue?'active':''}" data-flag-pin="${p.pin}">${issue?'⚠ Edit':'Flag'}</button>` : ""}
         </div>`;
