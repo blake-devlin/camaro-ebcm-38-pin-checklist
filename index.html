@@ -671,15 +671,13 @@
     const ISSUES_KEY = "camaro_ebcm_38pin_issues_v1";
     const COLORS_KEY = "camaro_ebcm_38pin_colors_v1";
     const DEFAULT_COLOR_OVERRIDES = {
-      14: { label: "PNK", base: "#EC407A", stripe: null, ink: "#FFFFFF" },
-      15: { label: "PNK", base: "#EC407A", stripe: null, ink: "#FFFFFF" },
+      14: { label: "ORG", base: "#EF6C00", stripe: null, ink: "#FFFFFF" },
+      15: { label: "ORG", base: "#EF6C00", stripe: null, ink: "#FFFFFF" },
       24: { label: "WHT", base: "#F5F5F5", stripe: null, ink: "#1A1A1A" },
       26: { label: "BLK", base: "#212121", stripe: null, ink: "#FFFFFF" },
       27: { label: "BLK", base: "#212121", stripe: null, ink: "#FFFFFF" }
     };
-    const DEFAULT_ISSUES = {
-      27: { status: "Damaged terminal", note: "Broken connector — needs to be fixed before finishing the job" }
-    };
+    const DEFAULT_ISSUES = {};
     const ISSUE_STATUSES = ["Damaged seal", "Damaged terminal", "Other issue"];
     const POPULATED = PINS.filter(p => p.color !== null).length;
 
@@ -722,6 +720,23 @@
     function saveOrientation() {
       try { localStorage.setItem(ORIENT_KEY, state.orientation); } catch (e) {}
     }
+
+    // One-time migration: clear Pin 27 fixed-terminal flag & swap Pins 14/15 from PNK to ORG
+    try {
+      const MIG_PIN27_ORG1415 = "ebcm_pin27_org1415_v1";
+      if (!localStorage.getItem(MIG_PIN27_ORG1415)) {
+        const savedIssues = JSON.parse(localStorage.getItem(ISSUES_KEY) || "{}");
+        if (savedIssues[27]) {
+          delete savedIssues[27];
+          localStorage.setItem(ISSUES_KEY, JSON.stringify(savedIssues));
+        }
+        const savedColors = JSON.parse(localStorage.getItem(COLORS_KEY) || "{}");
+        if (savedColors[14] && savedColors[14].label === "PNK") delete savedColors[14];
+        if (savedColors[15] && savedColors[15].label === "PNK") delete savedColors[15];
+        localStorage.setItem(COLORS_KEY, JSON.stringify(savedColors));
+        localStorage.setItem(MIG_PIN27_ORG1415, "1");
+      }
+    } catch (e) {}
 
     let state = {
       orientation: initialOrientation(),
