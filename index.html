@@ -606,7 +606,7 @@
       { pin: 3, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 4, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "Unused on SS / SS 1LE / ZL1 (Z/28 RPO J57 carbon-ceramic brake pad wear sensor loop only, Ckt 1610)" },
       { pin: 5, row: "top", color: "PPL", circuit: "333", signal: "Brake Fluid Level Sens Sig", note: "Master cylinder reservoir switch" },
-      { pin: 6, row: "top", color: "TAN", circuit: "833", signal: "Low Reference", note: "Right Front wheel speed sensor (pin 2)" },
+      { pin: 6, row: "top", color: "TAN", circuit: "833", signal: "Low Reference", note: "Right Front wheel speed sensor (pin 2) · Swapped to GRY (gray wire instead of tan)" },
       { pin: 7, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 8, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "Not populated on physical SS 1LE harness (factory Ckt 1384 TAN/WHT)" },
       { pin: 9, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
@@ -633,7 +633,7 @@
       { pin: 30, row: "bot", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 31, row: "bot", color: "WHT", circuit: "883", signal: "Low Reference", note: "Right Rear wheel speed sensor (pin 2)" },
       { pin: 32, row: "bot", color: "DK GRN", circuit: "812", signal: "12-Volt Reference", note: "12-volt reference for wheel speed sensors" },
-      { pin: 33, row: "bot", color: "TAN", circuit: "884", signal: "LR Wheel Spd Sens Sig", note: "Left Rear wheel speed sensor (pin 1)" },
+      { pin: 33, row: "bot", color: "TAN", circuit: "884", signal: "LR Wheel Spd Sens Sig", note: "Left Rear wheel speed sensor (pin 1) · Swapped to GRY (gray wire instead of tan)" },
       { pin: 34, row: "bot", color: "YEL", circuit: "873", signal: "Low Reference", note: "Left Front wheel speed sensor (pin 2)" },
       { pin: 35, row: "bot", color: "LT BLU", circuit: "5986", signal: "Serial Data Comm Enable", note: "Computer Data Lines System" },
       { pin: 36, row: "bot", color: "BRN", circuit: "7448", signal: "Brown Wire (Physical Harness)", note: "Set to BRN per physical harness photo (factory SS 1LE schematic lists empty / 3.6L V6 booster pump relay Ckt 7448)" },
@@ -674,12 +674,15 @@
     const ISSUES_KEY = "camaro_ebcm_38pin_issues_v1";
     const COLORS_KEY = "camaro_ebcm_38pin_colors_v1";
     const DEFAULT_COLOR_OVERRIDES = {
+      // Tan wires swapped to gray: 6 and 33 = GRY
+      6: { label: "GRY", base: "#78909C", stripe: null, ink: "#FFFFFF" },
       // GMLAN pairs: 14 + 26 = PNK / BLK pair; 15 + 27 = PNK/BLK pair
       14: { label: "PNK", base: "#EC407A", stripe: null, ink: "#FFFFFF" },
       15: { label: "PNK/BLK", base: "#EC407A", stripe: "#1A1A1A", ink: "#FFFFFF" },
       24: { label: "WHT", base: "#F5F5F5", stripe: null, ink: "#1A1A1A" },
       26: { label: "BLK", base: "#212121", stripe: null, ink: "#FFFFFF" },
-      27: { label: "PNK/BLK", base: "#EC407A", stripe: "#1A1A1A", ink: "#FFFFFF" }
+      27: { label: "PNK/BLK", base: "#EC407A", stripe: "#1A1A1A", ink: "#FFFFFF" },
+      33: { label: "GRY", base: "#78909C", stripe: null, ink: "#FFFFFF" }
     };
     const DEFAULT_ISSUES = {};
     const ISSUE_STATUSES = ["Damaged seal", "Damaged terminal", "Other issue"];
@@ -793,6 +796,22 @@
           localStorage.setItem(COLORS_KEY, JSON.stringify(savedColors));
         }
         localStorage.setItem(MIG_PIN14_PNK_PIN26_BLK, "1");
+      }
+    } catch (e) {}
+
+    // One-time migration: the remaining tan wires (Pin 6 and Pin 33) are now GRY (gray).
+    // Clear any saved replacement-color overrides on pins 6 and 33 so those defaults apply on reload.
+    // Pins 14 (PNK), 15/27 (PNK/BLK), 26 (BLK), Pin 24 (WHT) and every other saved override, checked
+    // state, issue flags, notes, and view preferences are untouched.
+    try {
+      const MIG_PIN6_PIN33_GRY = "ebcm_fix_pin6_pin33_gray_v5";
+      if (!localStorage.getItem(MIG_PIN6_PIN33_GRY)) {
+        const savedColors = JSON.parse(localStorage.getItem(COLORS_KEY) || "{}");
+        if (savedColors && typeof savedColors === "object") {
+          [6, 33].forEach(n => { delete savedColors[n]; });
+          localStorage.setItem(COLORS_KEY, JSON.stringify(savedColors));
+        }
+        localStorage.setItem(MIG_PIN6_PIN33_GRY, "1");
       }
     } catch (e) {}
 
