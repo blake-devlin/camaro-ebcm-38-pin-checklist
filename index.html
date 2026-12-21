@@ -601,7 +601,7 @@
     };
 
     const PINS = [
-      { pin: 1, row: "top", color: "RED/BLK", circuit: "442", signal: "Battery Positive Voltage", note: "40A ABS Pump Fuse (pin 35)", large: true },
+      { pin: 1, row: "top", color: "RED/BLK", circuit: "442", signal: "Battery Positive Voltage", note: "40A ABS Pump Fuse (pin 35) · Swapped to WHT (white wire instead of red/black)", large: true },
       { pin: 2, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 3, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 4, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "Unused on SS / SS 1LE / ZL1 (Z/28 RPO J57 carbon-ceramic brake pad wear sensor loop only, Ckt 1610)" },
@@ -625,7 +625,7 @@
       { pin: 22, row: "mid", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 23, row: "mid", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 24, row: "mid", color: "LT BLU", circuit: "6106", signal: "Hi Spd GMLAN Serial Data (-)", note: "Computer Data Lines System · Substituted WHT wire for factory LT BLU (using white to represent light blue since all blue wires on hand are the same shade)" },
-      { pin: 25, row: "bot", color: "RED/BLK", circuit: "1042", signal: "Battery Positive Voltage", note: "25A ABS Valve Fuse (X1 pin 2)", large: true },
+      { pin: 25, row: "bot", color: "RED/BLK", circuit: "1042", signal: "Battery Positive Voltage", note: "25A ABS Valve Fuse (X1 pin 2) · Swapped to RED (solid red wire instead of red/black)", large: true },
       { pin: 26, row: "bot", color: "TAN/BLK", circuit: "2500", signal: "Hi Spd GMLAN Ser Data Bus (+)", note: "Continues to diagram page 2 · Swapped to BLK (black GMLAN twisted pair with Pin 14 ORG, 0.64 mm signal terminal & seal)" },
       { pin: 27, row: "bot", color: "TAN/BLK", circuit: "2500", signal: "Hi Spd GMLAN Ser Data Bus (+)", note: "Computer Data Lines System · Terminal repaired; swapped to BLK (black GMLAN twisted pair with Pin 15 PNK, 0.64 mm signal terminal & seal)" },
       { pin: 28, row: "bot", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
@@ -674,6 +674,9 @@
     const ISSUES_KEY = "camaro_ebcm_38pin_issues_v1";
     const COLORS_KEY = "camaro_ebcm_38pin_colors_v1";
     const DEFAULT_COLOR_OVERRIDES = {
+      // Power feeds: 1 = WHT (white wire instead of red/black), 25 = RED (solid red wire instead of red/black)
+      1: { label: "WHT", base: "#F5F5F5", stripe: null, ink: "#1A1A1A" },
+      25: { label: "RED", base: "#C62828", stripe: null, ink: "#FFFFFF" },
       // Tan wire swapped to gray: 6 = GRY (Pin 33 stays factory TAN)
       6: { label: "GRY", base: "#78909C", stripe: null, ink: "#FFFFFF" },
       // GMLAN pairs: 14 + 26 = ORG / BLK pair; 15 + 27 = PNK / BLK pair
@@ -844,6 +847,23 @@
           localStorage.setItem(COLORS_KEY, JSON.stringify(savedColors));
         }
         localStorage.setItem(MIG_PIN36_BLK_PIN33_TAN, "1");
+      }
+    } catch (e) {}
+
+    // One-time migration: Pin 1 is now WHT (white wire instead of red/black) and Pin 25 is now solid RED
+    // (solid red wire instead of red/black). Clear any saved replacement-color overrides on pins 1 and 25
+    // so those defaults apply on reload. Pins 6 (GRY), 14 (ORG), 15 (PNK), 24 (WHT), 26/27/36 (BLK),
+    // 33 (factory TAN) and every other saved override, checked state, issue flags, notes, and view
+    // preferences are untouched.
+    try {
+      const MIG_PIN1_WHT_PIN25_RED = "ebcm_fix_pin1_wht_pin25_red_v8";
+      if (!localStorage.getItem(MIG_PIN1_WHT_PIN25_RED)) {
+        const savedColors = JSON.parse(localStorage.getItem(COLORS_KEY) || "{}");
+        if (savedColors && typeof savedColors === "object") {
+          [1, 25].forEach(n => { delete savedColors[n]; });
+          localStorage.setItem(COLORS_KEY, JSON.stringify(savedColors));
+        }
+        localStorage.setItem(MIG_PIN1_WHT_PIN25_RED, "1");
       }
     } catch (e) {}
 
