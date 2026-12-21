@@ -614,8 +614,8 @@
       { pin: 11, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 12, row: "top", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 13, row: "top", color: "BLK", circuit: "1050", signal: "Ground", note: "G102 (lower right engine compt)", large: true },
-      { pin: 14, row: "mid", color: "TAN", circuit: "2501", signal: "Hi Spd GMLAN Ser Data Bus (-)", note: "Continues to diagram page 2 · Swapped to PNK (pink GMLAN twisted pair with Pin 26 BLK, 0.64 mm signal terminal & seal)" },
-      { pin: 15, row: "mid", color: "TAN", circuit: "2501", signal: "Hi Spd GMLAN Ser Data Bus (-)", note: "Computer Data Lines System · Swapped to PNK/BLK (pink-black GMLAN twisted pair with Pin 27 PNK/BLK, 0.64 mm signal terminal & seal)" },
+      { pin: 14, row: "mid", color: "TAN", circuit: "2501", signal: "Hi Spd GMLAN Ser Data Bus (-)", note: "Continues to diagram page 2 · Swapped to ORG (orange GMLAN twisted pair with Pin 26 BLK, 0.64 mm signal terminal & seal)" },
+      { pin: 15, row: "mid", color: "TAN", circuit: "2501", signal: "Hi Spd GMLAN Ser Data Bus (-)", note: "Computer Data Lines System · Swapped to PNK (pink GMLAN twisted pair with Pin 27 BLK, 0.64 mm signal terminal & seal)" },
       { pin: 16, row: "mid", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 17, row: "mid", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 18, row: "mid", color: "DK GRN", circuit: "872", signal: "RF Wheel Spd Sens Sig", note: "Right Front wheel speed sensor (pin 1)" },
@@ -626,8 +626,8 @@
       { pin: 23, row: "mid", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 24, row: "mid", color: "LT BLU", circuit: "6106", signal: "Hi Spd GMLAN Serial Data (-)", note: "Computer Data Lines System · Substituted WHT wire for factory LT BLU (using white to represent light blue since all blue wires on hand are the same shade)" },
       { pin: 25, row: "bot", color: "RED/BLK", circuit: "1042", signal: "Battery Positive Voltage", note: "25A ABS Valve Fuse (X1 pin 2)", large: true },
-      { pin: 26, row: "bot", color: "TAN/BLK", circuit: "2500", signal: "Hi Spd GMLAN Ser Data Bus (+)", note: "Continues to diagram page 2 · Swapped to BLK (black GMLAN twisted pair with Pin 14 PNK, 0.64 mm signal terminal & seal)" },
-      { pin: 27, row: "bot", color: "TAN/BLK", circuit: "2500", signal: "Hi Spd GMLAN Ser Data Bus (+)", note: "Computer Data Lines System · Terminal repaired; swapped to PNK/BLK (pink-black GMLAN twisted pair with Pin 15 PNK/BLK, 0.64 mm signal terminal & seal)" },
+      { pin: 26, row: "bot", color: "TAN/BLK", circuit: "2500", signal: "Hi Spd GMLAN Ser Data Bus (+)", note: "Continues to diagram page 2 · Swapped to BLK (black GMLAN twisted pair with Pin 14 ORG, 0.64 mm signal terminal & seal)" },
+      { pin: 27, row: "bot", color: "TAN/BLK", circuit: "2500", signal: "Hi Spd GMLAN Ser Data Bus (+)", note: "Computer Data Lines System · Terminal repaired; swapped to BLK (black GMLAN twisted pair with Pin 15 PNK, 0.64 mm signal terminal & seal)" },
       { pin: 28, row: "bot", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 29, row: "bot", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 30, row: "bot", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
@@ -676,12 +676,12 @@
     const DEFAULT_COLOR_OVERRIDES = {
       // Tan wires swapped to gray: 6 and 33 = GRY
       6: { label: "GRY", base: "#78909C", stripe: null, ink: "#FFFFFF" },
-      // GMLAN pairs: 14 + 26 = PNK / BLK pair; 15 + 27 = PNK/BLK pair
-      14: { label: "PNK", base: "#EC407A", stripe: null, ink: "#FFFFFF" },
-      15: { label: "PNK/BLK", base: "#EC407A", stripe: "#1A1A1A", ink: "#FFFFFF" },
+      // GMLAN pairs: 14 + 26 = ORG / BLK pair; 15 + 27 = PNK / BLK pair
+      14: { label: "ORG", base: "#EF6C00", stripe: null, ink: "#FFFFFF" },
+      15: { label: "PNK", base: "#EC407A", stripe: null, ink: "#FFFFFF" },
       24: { label: "WHT", base: "#F5F5F5", stripe: null, ink: "#1A1A1A" },
       26: { label: "BLK", base: "#212121", stripe: null, ink: "#FFFFFF" },
-      27: { label: "PNK/BLK", base: "#EC407A", stripe: "#1A1A1A", ink: "#FFFFFF" },
+      27: { label: "BLK", base: "#212121", stripe: null, ink: "#FFFFFF" },
       33: { label: "GRY", base: "#78909C", stripe: null, ink: "#FFFFFF" }
     };
     const DEFAULT_ISSUES = {};
@@ -692,7 +692,7 @@
     const GROUPS_KEY = "camaro_ebcm_38pin_groups_v1";
     const WIRE_GROUPS = [
       { id: "G1", name: "Back", full: "Back of harness", pins: [5, 21, 34], color: "#0f766e" },
-      { id: "G2", name: "GMLAN / Area 2", full: "GMLAN Bus & Area 2 (14, 15, 26, 27, 32) · 14 PNK / 26 BLK pair, 15/27 PNK/BLK pair", pins: [14, 15, 26, 27, 32], color: "#6d28d9" },
+      { id: "G2", name: "GMLAN / Area 2", full: "GMLAN Bus & Area 2 (14, 15, 26, 27, 32) · 14 ORG / 26 BLK pair, 15 PNK / 27 BLK pair", pins: [14, 15, 26, 27, 32], color: "#6d28d9" },
       { id: "G3", name: "Area 3 / Rear WSS", full: "Area 3 & Rear WSS (19, 20, 24, 31, 33, 35, 36)", pins: [19, 20, 24, 31, 33, 35, 36], color: "#be185d" },
       { id: "G4", name: "Grounds", full: "Grounds + Pin 37 (13, 37, 38)", pins: [13, 37, 38], color: "#b45309" }
     ];
@@ -812,6 +812,22 @@
           localStorage.setItem(COLORS_KEY, JSON.stringify(savedColors));
         }
         localStorage.setItem(MIG_PIN6_PIN33_GRY, "1");
+      }
+    } catch (e) {}
+
+    // One-time migration: Blake's physical GMLAN pairs are now 14 + 26 = ORG / BLK and 15 + 27 = PNK / BLK.
+    // Clear any saved replacement-color overrides on pins 14, 15, and 27 so those defaults apply on reload.
+    // Pins 6/33 (GRY), Pin 24 (WHT), Pin 26 (BLK) and every other saved override, checked state, issue
+    // flags, notes, and view preferences are untouched.
+    try {
+      const MIG_PIN14_ORG_PIN15_PNK_PIN27_BLK = "ebcm_fix_pin14_org_pin15_pnk_pin27_blk_v6";
+      if (!localStorage.getItem(MIG_PIN14_ORG_PIN15_PNK_PIN27_BLK)) {
+        const savedColors = JSON.parse(localStorage.getItem(COLORS_KEY) || "{}");
+        if (savedColors && typeof savedColors === "object") {
+          [14, 15, 27].forEach(n => { delete savedColors[n]; });
+          localStorage.setItem(COLORS_KEY, JSON.stringify(savedColors));
+        }
+        localStorage.setItem(MIG_PIN14_ORG_PIN15_PNK_PIN27_BLK, "1");
       }
     } catch (e) {}
 
