@@ -633,10 +633,10 @@
       { pin: 30, row: "bot", color: null, circuit: null, signal: "Empty / Unused", note: "No wire populated" },
       { pin: 31, row: "bot", color: "WHT", circuit: "883", signal: "Low Reference", note: "Right Rear wheel speed sensor (pin 2)" },
       { pin: 32, row: "bot", color: "DK GRN", circuit: "812", signal: "12-Volt Reference", note: "12-volt reference for wheel speed sensors" },
-      { pin: 33, row: "bot", color: "TAN", circuit: "884", signal: "LR Wheel Spd Sens Sig", note: "Left Rear wheel speed sensor (pin 1) · Swapped to GRY (gray wire instead of tan)" },
+      { pin: 33, row: "bot", color: "TAN", circuit: "884", signal: "LR Wheel Spd Sens Sig", note: "Left Rear wheel speed sensor (pin 1)" },
       { pin: 34, row: "bot", color: "YEL", circuit: "873", signal: "Low Reference", note: "Left Front wheel speed sensor (pin 2)" },
       { pin: 35, row: "bot", color: "LT BLU", circuit: "5986", signal: "Serial Data Comm Enable", note: "Computer Data Lines System" },
-      { pin: 36, row: "bot", color: "BRN", circuit: "7448", signal: "Brown Wire (Physical Harness)", note: "Set to BRN per physical harness photo (factory SS 1LE schematic lists empty / 3.6L V6 booster pump relay Ckt 7448)" },
+      { pin: 36, row: "bot", color: "BRN", circuit: "7448", signal: "Brown Wire (Physical Harness)", note: "Swapped to BLK (black wire used instead of brown on the physical harness; factory SS 1LE schematic lists empty / 3.6L V6 booster pump relay Ckt 7448)" },
       { pin: 37, row: "bot", color: "DK BLU", circuit: "6105", signal: "Hi Spd GMLAN Ser Data (+)", note: "Computer Data Lines System" },
       { pin: 38, row: "bot", color: "BLK", circuit: "1050", signal: "Ground", note: "G102 (lower right engine compt)", large: true }
     ];
@@ -674,7 +674,7 @@
     const ISSUES_KEY = "camaro_ebcm_38pin_issues_v1";
     const COLORS_KEY = "camaro_ebcm_38pin_colors_v1";
     const DEFAULT_COLOR_OVERRIDES = {
-      // Tan wires swapped to gray: 6 and 33 = GRY
+      // Tan wire swapped to gray: 6 = GRY (Pin 33 stays factory TAN)
       6: { label: "GRY", base: "#78909C", stripe: null, ink: "#FFFFFF" },
       // GMLAN pairs: 14 + 26 = ORG / BLK pair; 15 + 27 = PNK / BLK pair
       14: { label: "ORG", base: "#EF6C00", stripe: null, ink: "#FFFFFF" },
@@ -682,7 +682,7 @@
       24: { label: "WHT", base: "#F5F5F5", stripe: null, ink: "#1A1A1A" },
       26: { label: "BLK", base: "#212121", stripe: null, ink: "#FFFFFF" },
       27: { label: "BLK", base: "#212121", stripe: null, ink: "#FFFFFF" },
-      33: { label: "GRY", base: "#78909C", stripe: null, ink: "#FFFFFF" }
+      36: { label: "BLK", base: "#212121", stripe: null, ink: "#FFFFFF" }
     };
     const DEFAULT_ISSUES = {};
     const ISSUE_STATUSES = ["Damaged seal", "Damaged terminal", "Other issue"];
@@ -828,6 +828,22 @@
           localStorage.setItem(COLORS_KEY, JSON.stringify(savedColors));
         }
         localStorage.setItem(MIG_PIN14_ORG_PIN15_PNK_PIN27_BLK, "1");
+      }
+    } catch (e) {}
+
+    // One-time migration: Pin 36 is now BLK (black wire used instead of brown) and Pin 33 is back to
+    // factory TAN. Clear any saved replacement-color overrides on pins 33 and 36 so those apply on reload.
+    // Pins 6 (GRY), 14 (ORG), 15 (PNK), 24 (WHT), 26/27 (BLK) and every other saved override, checked
+    // state, issue flags, notes, and view preferences are untouched.
+    try {
+      const MIG_PIN36_BLK_PIN33_TAN = "ebcm_fix_pin36_blk_pin33_tan_v7";
+      if (!localStorage.getItem(MIG_PIN36_BLK_PIN33_TAN)) {
+        const savedColors = JSON.parse(localStorage.getItem(COLORS_KEY) || "{}");
+        if (savedColors && typeof savedColors === "object") {
+          [33, 36].forEach(n => { delete savedColors[n]; });
+          localStorage.setItem(COLORS_KEY, JSON.stringify(savedColors));
+        }
+        localStorage.setItem(MIG_PIN36_BLK_PIN33_TAN, "1");
       }
     } catch (e) {}
 
